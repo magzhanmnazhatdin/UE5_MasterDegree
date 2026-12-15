@@ -1,0 +1,24 @@
+# Endterm: враги, AI и боёвка (UE 5.8, только Blueprints)
+
+## Что сделано
+Папка `Content/Blueprints/Combat/`:
+- `BPC_Health` — компонент здоровья (MaxHealth, CurrentHealth, `TakeDamage`, диспетчеры OnHealthChanged / OnDeath).
+- `BP_EnemyBase` (Character) — базовый враг: скорости, дальность/урон/задержки атаки, состояние (`State`: Idle/Attacking/Hurt/Dead), анимации Idle/Walk/Run/Attack/Hurt/Death, функции `DoAttack`, `PlayHurt`, `Die`.
+- `BP_Enemy_Brute` — медленный, 250 HP, тяжёлый удар с долгим замахом, красный, крупнее.
+- `BP_Enemy_Runner` — быстрый, 60 HP, рывок при атаке (LaunchCharacter), после удара отступает, смерть рэгдоллом, зелёный.
+
+Папка `Content/Blueprints/Combat/AI/`:
+- `BB_Enemy` — Blackboard (TargetActor, CanSeePlayer, LastKnownLocation, HomeLocation, PatrolLocation, EnemyState).
+- `BP_EnemyAIController` — AIPerception (зрение), патруль вокруг дома → обнаружение → преследование → атака; логика реализована в Blueprint (функции Think/Chase/Patrol/Retreat/TryAttack), пишет значения в Blackboard.
+
+Игрок: `BP_PlayerCharacter` / `BP_InventoryComponent` — получает урон от врагов (AnyDamage → TakeHit), реакция на удар (наклон), смерть рэгдоллом и респаун через 3 с.
+Уровень `L_Sandbox`: NavMeshBoundsVolume (runtime generation = Dynamic), 2 Brute и 2 Runner.
+
+## Как проверить
+Открыть `L_Sandbox`, Play. Враги патрулируют, при виде игрока (до 1800 uu) бегут к нему и атакуют. Игрок бьёт врагов выстрелом/топором (ApplyDamage) — у врага проигрывается hurt-анимация, при 0 HP — смерть (анимация или рэгдолл), движение/атаки останавливаются, коллизия отключается, труп удаляется через 10 с.
+
+## Что осталось вручную / ограничения
+- **Behavior Tree** через MCP создать нельзя (редактор зависает на диалоге). Blackboard готов. Вручную: Content Browser → AI → Behavior Tree (`BT_Brute`, `BT_Runner`), выбрать `BB_Enemy`, собрать Selector/Sequence; в контроллере задать `BehaviorTreeAsset` и включить `UseBehaviorTree`. Пока вместо BT работает Blueprint-логика (таймер Think).
+- Hurt-анимации игрока нет (у скелета Swat нет такого ассета): сделан процедурный наклон. Можно ретаргетить MM_HitReact через `RTG_Manny_To_Swat`.
+- `State` — переменная типа Name (enum через инструменты создать нельзя).
+- Запись геймплея и ссылки для сдачи — на вас.
