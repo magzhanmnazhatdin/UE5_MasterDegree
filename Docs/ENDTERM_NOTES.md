@@ -19,7 +19,7 @@
 
 ## Что осталось вручную / ограничения
 - **Behavior Tree** через MCP создать нельзя (редактор зависает на диалоге). Blackboard готов. Вручную: Content Browser → AI → Behavior Tree (`BT_Brute`, `BT_Runner`), выбрать `BB_Enemy`, собрать Selector/Sequence; в контроллере задать `BehaviorTreeAsset` и включить `UseBehaviorTree`. Пока вместо BT работает Blueprint-логика (таймер Think).
-- Hurt-анимации игрока нет (у скелета Swat нет такого ассета): сделан процедурный наклон. Можно ретаргетить MM_HitReact через `RTG_Manny_To_Swat`.
+- Hurt-анимации игрока: три Mixamo-клипа в `Content/Characters/Swat/Animations/HitReactions` (Hit_Short_Reaction, Hit_Reaction_Run, Hit_Long_Reaction_Stand, исходные FBX в `SourceAssets/Animations`). `HurtReaction(Amount)` в BP_PlayerCharacter выбирает клип (бег → Run, урон ≥ 25 → Long, иначе Short) и играет его динамическим монтажом в слоте DefaultSlot из ABP_Swat; пока клип играет, новый не запускается.
 - `State` — переменная типа Name (enum через инструменты создать нельзя).
 - Запись геймплея и ссылки для сдачи — на вас.
 
