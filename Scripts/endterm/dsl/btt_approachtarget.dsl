@@ -1,0 +1,35 @@
+(event `self.ReceiveExecuteAI`
+  (params (OwnerController :type "AIController Object Reference") (ControlledPawn :type "Pawn Object Reference"))
+  ; [0.6 0.4 0.2] Walk to the target until it is within the enemy's attack range
+  (bind Target (`BlackboardComponent.GetValueAsObject` (`AIBlueprintHelperLibrary.GetBlackboard` OwnerController) (`self.TargetKey`)))
+  (bind (TargetActor bIsActor) (cast `Actor` Target :!pure true))
+  (bind (Enemy bIsEnemy) (cast `/Game/Characters/Enemies/BP_EnemyBase` ControlledPawn :!pure true))
+  (if (or (not bIsActor) (not bIsEnemy))
+    (`self.FinishExecute` false)
+    (return))
+  (if (`/Game/Characters/Enemies/BP_EnemyBase.IsInAttackRange` Enemy TargetActor)
+    (`AIController.StopMovement` OwnerController)
+    (`self.FinishExecute` true)
+    (return))
+  (`AIController.MoveToActor` OwnerController TargetActor (* (`/Game/Characters/Enemies/BP_EnemyBase.AttackRange` Enemy) 0.7) true true true "None" true)
+  (set `self.CachedController` OwnerController)
+  (set `self.CachedEnemy` Enemy)
+  (set `self.CachedTarget` TargetActor)
+  (`KismetSystemLibrary.K2_SetTimer` self "CheckRange" 0.2 true))
+
+(event `CheckRange`
+  ; [0.6 0.4 0.2] Done as soon as we are close enough (or the target is gone)
+  (if (or (not (`KismetSystemLibrary.IsValid` (`self.CachedTarget`))) (not (`KismetSystemLibrary.IsValid` (`self.CachedEnemy`))))
+    (`KismetSystemLibrary.K2_ClearTimer` self "CheckRange")
+    (`self.FinishExecute` false)
+    (return))
+  (if (`/Game/Characters/Enemies/BP_EnemyBase.IsInAttackRange` (`self.CachedEnemy`) (`self.CachedTarget`))
+    (`KismetSystemLibrary.K2_ClearTimer` self "CheckRange")
+    (`AIController.StopMovement` (`self.CachedController`))
+    (`self.FinishExecute` true)))
+
+(event `self.ReceiveAbortAI`
+  (params (OwnerController :type "AIController Object Reference") (ControlledPawn :type "Pawn Object Reference"))
+  (`KismetSystemLibrary.K2_ClearTimer` self "CheckRange")
+  (`AIController.StopMovement` OwnerController)
+  (`self.FinishAbort`))

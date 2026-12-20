@@ -27,3 +27,8 @@ FileOpenOrder/*
 DerivedDataCache/
 # Blender backups
 *.blend1
+
+# Script caches / scratch
+__pycache__/
+Scripts/endterm/tmp/
+Intermediate/

@@ -1,0 +1,79 @@
+(event `InitForPawn`
+  (params (NewPawn :type "Pawn Object Reference"))
+  ; [0.3 0.5 0.8] Listen to the hero's components; the HUD only reacts, it never polls
+  (bind (Hero bIsHero) (cast `/Game/Characters/Hero/BP_HeroCharacter` NewPawn :!pure true))
+  (if (not bIsHero)
+    (return))
+  (bind HealthComp (`/Game/Characters/Hero/BP_HeroCharacter.Health` Hero))
+  (bind Weapons (`/Game/Characters/Hero/BP_HeroCharacter.WeaponHandler` Hero))
+  (add `/Game/Core/Components/BPC_Health.OnHealthChanged` HealthComp (`|CreateDelegate` :!event `HandleHealthChanged`))
+  (add `/Game/Core/Components/BPC_WeaponHandler.OnWeaponChanged` Weapons (`|CreateDelegate` :!event `HandleWeaponChanged`))
+  (add `/Game/Core/Components/BPC_WeaponHandler.OnAmmoChanged` Weapons (`|CreateDelegate` :!event `HandleAmmoChanged`))
+  (add `/Game/Core/Components/BPC_Interaction.OnFocusChanged` (`/Game/Characters/Hero/BP_HeroCharacter.Interaction` Hero) (`|CreateDelegate` :!event `HandleFocusChanged`))
+  ; [0.2 0.6 0.3] Show the current state right away
+  (`ProgressBar.SetPercent` (`self.PB_Health`) (`/Game/Core/Components/BPC_Health.GetHealthPercent` HealthComp))
+  (bind Current (`/Game/Core/Components/BPC_WeaponHandler.GetCurrentWeapon` Weapons))
+  (if (`KismetSystemLibrary.IsValid` Current)
+    (`self.HandleWeaponChanged` Current)
+    (`self.HandleAmmoChanged` (`/Game/Weapons/Blueprints/BP_WeaponBase.AmmoInClip` Current) (`/Game/Weapons/Blueprints/BP_WeaponBase.ReserveAmmo` Current)))
+  (`TextBlock.SetText` (`self.TXT_Prompt`) ""))
+
+(event `BindGameMode`
+  (params (GameMode :type "GameModeBase Object Reference"))
+  (bind (GM bIsOurs) (cast `/Game/Core/Framework/BP_EndtermGameMode` GameMode :!pure true))
+  (if (not bIsOurs)
+    (return))
+  (add `/Game/Core/Framework/BP_EndtermGameMode.OnObjectiveProgress` GM (`|CreateDelegate` :!event `HandleObjectiveProgress`))
+  (add `/Game/Core/Framework/BP_EndtermGameMode.OnExitOpened` GM (`|CreateDelegate` :!event `HandleExitOpened`))
+  (`self.HandleObjectiveProgress` (`KismetArrayLibrary.Array_Length` (`/Game/Core/Framework/BP_EndtermGameMode.CompletedObjectives` GM)) (`/Game/Core/Framework/BP_EndtermGameMode.RequiredObjectives` GM))
+  (`self.ShowMessage` "Restore power to the three generators" 5.0))
+
+(event `HandleHealthChanged`
+  (params (Health :type "Float (double-precision)") (MaxHealth :type "Float (double-precision)"))
+  ; [0.8 0.2 0.2] Bar turns red when health is low
+  (bind Pct (`KismetMathLibrary.SafeDivide` Health MaxHealth))
+  (`ProgressBar.SetPercent` (`self.PB_Health`) Pct)
+  (`ProgressBar.SetFillColorAndOpacity` (`self.PB_Health`) (`KismetMathLibrary.LinearColorLerp` (struct :`R` 0.92 :`G` 0.22 :`B` 0.2 :`A` 1.0) (struct :`R` 0.35 :`G` 0.9 :`B` 0.45 :`A` 1.0) Pct)))
+
+(event `HandleWeaponChanged`
+  (params (Weapon :type "Actor Object Reference"))
+  (bind (W bIsWeapon) (cast `/Game/Weapons/Blueprints/BP_WeaponBase` Weapon :!pure true))
+  (if (not bIsWeapon)
+    (return))
+  (`TextBlock.SetText` (`self.TXT_Weapon`) (`/Game/Weapons/Blueprints/BP_WeaponBase.WeaponName` W))
+  (if (`/Game/Weapons/Blueprints/BP_WeaponBase.bIsMelee` W)
+    (`Widget.SetVisibility` (`self.TXT_Ammo`) "Collapsed")
+    (else
+      (`Widget.SetVisibility` (`self.TXT_Ammo`) "HitTestInvisible")))
+  (`self.HandleAmmoChanged` (`/Game/Weapons/Blueprints/BP_WeaponBase.AmmoInClip` W) (`/Game/Weapons/Blueprints/BP_WeaponBase.ReserveAmmo` W)))
+
+(event `HandleAmmoChanged`
+  (params (AmmoInClip :type Integer) (ReserveAmmo :type Integer))
+  (`TextBlock.SetText` (`self.TXT_Ammo`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` AmmoInClip) (`KismetStringLibrary.Concat_StrStr` " / " (`KismetStringLibrary.Conv_IntToString` ReserveAmmo))))))
+
+(event `HandleFocusChanged`
+  (params (NewFocus :type "Actor Object Reference") (Prompt :type Text))
+  ; [0.6 0.3 0.7] Interaction hint under the crosshair
+  (if (`KismetSystemLibrary.IsValid` NewFocus)
+    (`TextBlock.SetText` (`self.TXT_Prompt`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "[E]  " (`KismetTextLibrary.Conv_TextToString` Prompt))))
+    (else
+      (`TextBlock.SetText` (`self.TXT_Prompt`) ""))))
+
+(event `HandleObjectiveProgress`
+  (params (Completed :type Integer) (Required :type Integer))
+  (`TextBlock.SetText` (`self.TXT_Objective`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "Restore power: " (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` Completed) (`KismetStringLibrary.Concat_StrStr` " / " (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` Required) " generators"))))))
+  (if (> Completed 0)
+    (`self.ShowMessage` "Generator online" 2.5)))
+
+(event `HandleExitOpened`
+  (`TextBlock.SetText` (`self.TXT_Objective`) "Power restored. Reach the extraction lift!")
+  (`self.ShowMessage` "EXTRACTION LIFT IS ONLINE" 4.0))
+
+(event `ShowMessage`
+  (params (Message :type Text) (Duration :type "Float (double-precision)"))
+  ; [0.5 0.5 0.5] Centered notification that clears itself
+  (`TextBlock.SetText` (`self.TXT_Message`) Message)
+  (`KismetSystemLibrary.K2_SetTimer` self "ClearMessage" Duration false))
+
+(event `ClearMessage`
+  (`TextBlock.SetText` (`self.TXT_Message`) ""))
