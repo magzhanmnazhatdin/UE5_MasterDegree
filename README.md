@@ -1,0 +1,77 @@
+# BLACKOUT — Sector 7
+
+A small third-person action game made in **Unreal Engine 5.9, Blueprints only** (no C++), as the final project for *Unreal for SE*.
+
+## Idea and setting
+
+Research facility *Sector 7* lost power, and armed intruders have taken it over. You play a SWAT operative who goes in alone, armed only with an axe. To get out, you have to restore power to the extraction lift: bring **three generators** back online, each behind its own puzzle, and fight through riflemen and heavy brutes along the way. The lift opens once all three generators are online. Reaching it wins the game. Dying ends the run.
+
+The mood is a dark bunker: red emergency lighting in the unpowered zones, a flashlight on the hero, and white light that returns to each zone as you restore its power.
+
+## How to play
+
+| Key | Action |
+|---|---|
+| W A S D / mouse | Move / look |
+| Shift | Sprint |
+| Space | Jump |
+| Left mouse | Attack / fire |
+| Right mouse | Aim |
+| R | Reload |
+| E | Interact / pick up |
+| 1 / 2 / 3 | Switch weapon (axe, pistol, rifle once found) |
+| Esc or P | Pause |
+
+**Walkthrough (spoilers):**
+1. **Security room.** Pick up the pistol and ammo, then read the hints on the walls.
+2. **Hall A.** Generator A needs a **fuse**. It is in the storage room on the side, guarded by two riflemen and a brute. The rifle is in the storage room too.
+3. **Lab.** The floor in front of Generator B is **electrified**. Find the lever to cut the power to the floor, then start the generator. The wall shows the override code *CHARLIE – ALPHA – BRAVO*.
+4. **Server room.** Enter the code on the three consoles in that order. A wrong console resets the sequence. The correct code opens the door to Generator C.
+5. **Extraction.** With all three generators online, the exit door opens. Step onto the lift to win.
+
+The victory screen shows your time and how many enemies you defeated. Both end screens have **Restart** and **Main Menu** buttons.
+
+## What is implemented
+
+| Requirement | Where |
+|---|---|
+| Main menu (Play, Quit) | `L_MainMenu`, `WBP_MainMenu`, `BP_MenuGameMode` |
+| HUD | `WBP_HUD`: health bar, weapon and ammo, objective counter, interaction prompt, messages |
+| Victory / Game Over (Restart, Main Menu) | `WBP_Victory`, `WBP_GameOver`; pause menu `WBP_Pause` |
+| Objective and win/lose conditions | `BP_EndtermGameMode` through the `BPI_GameFlow` interface |
+| Weapons | Axe (melee), pistol (semi-auto), rifle (automatic), in `Content/Weapons/Blueprints`, all children of `BP_WeaponBase` |
+| Enemy types | `BP_Enemy_Rifleman` (ranged bursts) and `BP_Enemy_Brute` (tough, melee), children of `BP_EnemyBase` |
+| Enemy AI | `BP_EnemyController` (AI Perception, sight) + Behavior Tree `BT_Enemy` (patrol → chase → attack) with tasks `BTT_FindPatrolPoint`, `BTT_ApproachTarget`, `BTT_Attack` |
+| Puzzles | Key item + generator, lever + electrified floor, ordered code consoles (`BP_SequencePuzzle`) |
+| Level | `L_Endterm`: 5 zones connected by corridors, with a nav mesh, lighting that changes when power returns, and pickups |
+| Feedback | Sounds for weapons, impacts, pickups, doors, generators and both endings; hit reactions; ragdoll deaths; on-screen messages |
+
+## Architecture (Blueprints, SOLID-style)
+
+- **Components hold the reusable behaviour.** The hero and the enemies share `BPC_Health` and `BPC_WeaponHandler`. The hero also has `BPC_Interaction` and `BPC_Inventory`. A character only wires them together.
+- **Interfaces instead of casts.** Actors talk through interfaces: `BPI_Interactable` (anything you can use), `BPI_Activatable` (doors, lights, hazards and the lift switched by tags), `BPI_PickupReceiver` (anything that can take health or ammo), `BPI_GameFlow` (gameplay → game mode) and `BPI_AnimState` (character → anim blueprint).
+- **Template method for interactables.** `BP_InteractableBase` handles prompts, single use, sounds and activating targets by tag. Each child (generator, key item, switch, console) overrides only `OnInteracted`. Pickups follow the same pattern with `ApplyTo`.
+- **Data over code.** Enemy types, weapons and props differ only in their default values (health, range, weapon class, display mesh). There is no per-type logic.
+- **Events, not polling.** The HUD listens to the components' event dispatchers. Interaction checks run 10 times a second on a timer, not on Tick.
+- **One animation blueprint** (`ABP_Humanoid`) drives the hero and all enemies on the Manny skeleton, using Lyra animations.
+
+## Assets
+
+- Hero: a SWAT character re-rigged onto the UE5 Manny skeleton, so all Manny/Lyra animations work without retargeting.
+- Animations and sounds: from the Lyra Starter Game sample (Epic Games).
+- Props (generator, fuse, lever box, console, crate, barrel, server rack, medkit, ammo box, ceiling lamp): modelled in Blender from a ChatGPT-generated reference sheet (`SourceAssets/Props/`). The Blender script `Scripts/endterm/blender_props.py` rebuilds them.
+- Weapons: existing project assets.
+
+## Repository layout
+
+- `Content/Core`: components, interfaces, game mode and player controller
+- `Content/Characters`: hero, enemies (+ AI), shared animation blueprint
+- `Content/Gameplay`: interactables, puzzles, pickups, materials
+- `Content/Weapons`, `Content/UI/Endterm`, `Content/Props`, `Content/Audio`
+- `Content/Maps/L_MainMenu`, `Content/Maps/L_Endterm`
+- `Scripts/endterm`: editor Python scripts that built the level, the menu scene and the props
+- `Docs/FINAL_DEFENSE_GUIDE.md`: detailed explanation (in Russian) for the project defense
+
+## Build
+
+Open `Task0.uproject` in UE 5.9 and press Play (the editor starts on `L_Endterm`), or package with *Platforms → Windows → Package Project*. Only `L_MainMenu` and `L_Endterm` are cooked. The packaged game starts in the main menu.
