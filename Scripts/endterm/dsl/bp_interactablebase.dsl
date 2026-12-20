@@ -32,3 +32,12 @@
 
 (fn `SetGlow`
   (`PrimitiveComponent.SetMaterial` Target 0 Material))
+
+(fn `ApplyDisplayMesh`
+  ; [0.5 0.5 0.5] Each interactable type picks its prop mesh through data, not by editing the shared component
+  (if (`KismetSystemLibrary.IsValid` (`self.DisplayMesh`))
+    (`StaticMeshComponent.SetStaticMesh` (`self.Mesh`) (`self.DisplayMesh`))
+    (`SceneComponent.K2_SetRelativeTransform` (`self.Mesh`) (`self.MeshTransform`) false false)))
+
+(fn `UserConstructionScript`
+  (`self.ApplyDisplayMesh`))

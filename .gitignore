@@ -32,3 +32,4 @@ DerivedDataCache/
 __pycache__/
 Scripts/endterm/tmp/
 Intermediate/
+Packaged/

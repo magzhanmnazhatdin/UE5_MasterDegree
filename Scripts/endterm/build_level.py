@@ -116,8 +116,18 @@ def light(x, y, zone, powered=False, z=H - 10):
     return spawn(G("BP_PowerLight"), (x, y, z), name="Light", folder="Lighting/" + zone, tags=[zone], bPowered=powered)
 
 
-def crate(x, y, sx=1.2, sy=1.2, sz=1.2, mat="MI_MetalDark"):
-    return box(x - sx * 50, x + sx * 50, y - sy * 50, y + sy * 50, 0, sz * 100, mat, "Props/Cover", "Crate")
+def prop(name, x, y, yaw=0.0, s=1.0, z=0.0, folder="Props"):
+    a = eas.spawn_actor_from_object(L(f"/Game/Props/{name}"), unreal.Vector(x, y, z), unreal.Rotator(roll=0, pitch=0, yaw=yaw))
+    a.set_actor_scale3d(unreal.Vector(s, s, s))
+    return label(a, name.replace("SM_", ""), folder)
+
+
+def crate(x, y, sx=1.2, sy=1.2, sz=1.2, mat=None):
+    """Cover: Blender supply crates (stacked when tall)."""
+    sc = min(sx, sy)
+    prop("SM_Crate", x, y, (x * 7 + y * 3) % 30 - 15, sc, 0, "Props/Cover")
+    if sz > sc + 0.2:
+        prop("SM_Crate", x, y, (x * 3) % 40 - 20, sc * 0.7, sc * 104, "Props/Cover")
 
 
 def door(x, y, yaw, tag, folder="Gameplay/Doors", start_open=False):
@@ -180,6 +190,10 @@ hint(500, 0, "Sector 7 is dark. Restore power to the three generators and reach 
 hint(1400, 0, "WASD move, Shift sprint, RMB aim, LMB attack, R reload, E interact, 1-3 weapons", 150, 700)
 wall_text(1580, 0, 420, 180, "SECTOR 7", 90, (255, 120, 30))
 
+for (x, y, yaw) in ((150, -700, 0), (250, -700, 30), (1450, -680, 10)):
+    prop("SM_Barrel", x, y, yaw)
+prop("SM_AmmoBox", 760, -640, 20, 1.0, 90)
+
 # ================= C1 =================
 light(2400, 0, "Zone0", True, 390)
 pickup("Health", 2400, 180)
@@ -203,6 +217,9 @@ enemy("Rifleman", 5000, 600, 180)
 enemy("Rifleman", 4600, -900, 180)
 enemy("Brute", 4400, 2000, -90)
 
+for (x, y) in ((3350, 1250), (3450, 1270), (5450, 1200), (3800, 2450), (5050, 1500)):
+    prop("SM_Barrel", x, y, x % 90)
+
 # ================= C2 =================
 light(6400, 0, "Zone1", False, 390)
 pickup("Ammo", 6400, -180)
@@ -224,6 +241,10 @@ enemy("Rifleman", 9300, 1000, 180)
 pickup("Health", 7400, -1200)
 wall_text(7220, -1000, 300, 0, "OVERRIDE CODE:\nCHARLIE - ALPHA - BRAVO", 45, (255, 200, 40))
 
+for (x, y) in ((9450, 1250), (9450, -1250), (7350, -1250)):
+    prop("SM_Barrel", x, y, y % 70)
+prop("SM_Console", 7350, -900, 90)
+
 # ================= C3 =================
 light(10400, 0, "Zone2", False, 390)
 pickup("Ammo", 10400, 180)
@@ -233,8 +254,8 @@ for x in (11700, 12400, 13100):
     for y in (-900, 900):
         light(x, y, "Zone3")
 for i, x in enumerate(range(11600, 13300, 400)):
-    box(x, x + 200, -1300, -700, 0, 260, "MI_MetalDark", "Props/Servers", "ServerRack")
-    box(x, x + 200, 300, 900, 0, 260, "MI_MetalDark", "Props/Servers", "ServerRack")
+    for yy in (-1200, -1000, -800, 400, 600, 800):
+        prop("SM_ServerRack", x + 100, yy, 180 if yy > 0 else 0, 1.0, 0, "Props/Servers")
 cons = []
 for i, (name, x) in enumerate((("ALPHA", 11900), ("BRAVO", 12400), ("CHARLIE", 12900))):
     c = spawn(G("BP_SequenceConsole"), (x, 1280, 0), -90, "Console_" + name, "Gameplay/Puzzle", ConsoleIndex=i, Symbol=unreal.Text(name))

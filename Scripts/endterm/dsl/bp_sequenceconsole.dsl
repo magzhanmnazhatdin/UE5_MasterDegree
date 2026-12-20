@@ -1,4 +1,5 @@
 (fn `UserConstructionScript`
+  (`self.ApplyDisplayMesh`)
   (`TextRenderComponent.K2_SetText` (`self.Label`) (`self.Symbol`)))
 
 (fn `OnInteracted`

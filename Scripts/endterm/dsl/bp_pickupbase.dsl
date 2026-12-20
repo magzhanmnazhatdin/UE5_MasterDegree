@@ -14,3 +14,11 @@
 (fn `ApplyTo`
   ; [0.5 0.5 0.5] Overridden by each pickup type
   (return false))
+
+(fn `ApplyDisplayMesh`
+  (if (`KismetSystemLibrary.IsValid` (`self.DisplayMesh`))
+    (`StaticMeshComponent.SetStaticMesh` (`self.Mesh`) (`self.DisplayMesh`))
+    (`SceneComponent.K2_SetRelativeTransform` (`self.Mesh`) (`self.MeshTransform`) false false)))
+
+(fn `UserConstructionScript`
+  (`self.ApplyDisplayMesh`))
