@@ -1,0 +1,9 @@
+import traceback
+out = []
+for p in PATHS:
+    try:
+        exec(compile(open(p, encoding='utf-8').read(), p, 'exec'), {'__name__': '__main__'})
+        out.append('ok ' + p.split('/')[-1])
+    except Exception:
+        out.append(traceback.format_exc())
+out

@@ -25,3 +25,5 @@ Build/*/*/*
 # Локальные файлы и кэш шейдеров
 FileOpenOrder/*
 DerivedDataCache/
+# Blender backups
+*.blend1

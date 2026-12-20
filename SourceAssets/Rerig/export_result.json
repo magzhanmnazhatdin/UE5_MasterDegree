@@ -1,0 +1,14 @@
+{
+ "/Game/Characters/Swat/Mesh/Swat": {
+  "ok": true,
+  "file": "D:\\Projects\\UnrealProjects\\UniProjects\\Task0\\SourceAssets\\Rerig\\Swat_Original.fbx",
+  "errors": []
+ },
+ "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple": {
+  "ok": true,
+  "file": "D:\\Projects\\UnrealProjects\\UniProjects\\Task0\\SourceAssets\\Rerig\\SKM_Manny_Simple.fbx",
+  "errors": []
+ },
+ "/Game/Characters/Swat/Mesh/Swat_bones": [],
+ "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple_bones": []
+}
