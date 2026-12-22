@@ -19,14 +19,14 @@ for base, loc, sc in (("BP_InteractableBase", (0, 0, 50), (0.5, 0.5, 1.0)), ("BP
     c.set_editor_property("relative_location", unreal.Vector(*loc))
     c.set_editor_property("relative_scale3d", unreal.Vector(*sc))
     c.set_editor_property("relative_rotation", unreal.Rotator(0, 0, 0))
-    c.set_material(0, L("/Game/Gameplay/Materials/MI_MetalDark" if base == "BP_InteractableBase" else "/Game/Gameplay/Materials/MI_GlowGreen"))
+    c.set_editor_property("override_materials", [])  # every prop shows its own materials
     u.compile_save(bp)
     d = u.cdo(bp)
     d.set_editor_property("MeshTransform", unreal.Transform(unreal.Vector(*loc), unreal.Rotator(0, 0, 0), unreal.Vector(*sc)))
     u.compile_save(bp)
 
 data = {
-    "BP_Generator": ("SM_Generator", T()),
+    "BP_Generator": ("SM_Generator", T(yaw=180)),
     "BP_KeyItem": ("SM_Fuse", T((0, 0, 40), 1.4)),
     "BP_Switch": ("SM_LeverBox", T()),
     "BP_SequenceConsole": ("SM_Console", T()),

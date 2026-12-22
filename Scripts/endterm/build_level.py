@@ -18,10 +18,7 @@ MAP = "/Game/Maps/L_Endterm"
 H = 500.0
 T = 40.0
 
-if lib.does_asset_exist(MAP):
-    les.load_level("/Game/Maps/L_Sandbox")
-    lib.delete_asset(MAP)
-les.new_level(MAP)
+unreal.EditorLoadingAndSavingUtils.new_blank_map(False)  # built from scratch, saved over MAP at the end
 
 CUBE = L("/Engine/BasicShapes/Cube")
 CYL = L("/Engine/BasicShapes/Cylinder")
@@ -77,23 +74,30 @@ def wall_y(y, x0, x1, gaps=(), mat="MI_Concrete", z0=0.0, z1=H):
             box(a, b, y - T / 2, y + T / 2, z0, z1, mat, name="Wall")
 
 
-def room(x0, x1, y0, y1, gaps_w=(), gaps_e=(), gaps_s=(), gaps_n=(), floor="MI_ConcreteDark", wall="MI_Concrete"):
+def room(x0, x1, y0, y1, gaps_w=(), gaps_e=(), gaps_s=(), gaps_n=(), floor="MI_Floor", wall="MI_Wall", south=True):
     box(x0, x1, y0, y1, -40, 0, floor, name="Floor")
-    box(x0, x1, y0, y1, H, H + 40, "MI_ConcreteDark", name="Ceiling")
+    box(x0, x1, y0, y1, H, H + 40, "MI_Ceiling", name="Ceiling")
     wall_x(x0, y0, y1, gaps_w, wall)
     wall_x(x1, y0, y1, gaps_e, wall)
-    wall_y(y0, x0, x1, gaps_s, wall)
+    if south:  # side rooms share this wall (and its doorway) with the main hall
+        wall_y(y0, x0, x1, gaps_s, wall)
     wall_y(y1, x0, x1, gaps_n, wall)
     # trim strip along the walls for some readable shape in the dark
-    for yy in (y0 + T / 2 + 5, y1 - T / 2 - 5):
-        box(x0 + 30, x1 - 30, yy - 5, yy + 5, 0, 30, "MI_MetalDark", "Geometry/Trim", "Trim")
+    for yy, gaps in ((y0 + T / 2 + 5, gaps_s), (y1 - T / 2 - 5, gaps_n)):
+        if yy < y1 - 100 and not south:
+            continue
+        cuts = [x0 + 30] + [v for c, w, _ in gaps for v in (c - w / 2, c + w / 2)] + [x1 - 30]
+        for a, b in zip(cuts[::2], cuts[1::2]):  # no trim across doorways
+            box(a, b, yy - 5, yy + 5, 0, 30, "MI_MetalDark", "Geometry/Trim", "Trim")
 
 
-def corridor(x0, x1, w=500, floor="MI_ConcreteDark"):
+def corridor(x0, x1, w=500, floor="MI_Floor"):
     box(x0, x1, -w / 2, w / 2, -40, 0, floor, name="Floor")
-    box(x0, x1, -w / 2, w / 2, 400, 440, "MI_ConcreteDark", name="Ceiling")
-    wall_y(-w / 2, x0, x1, (), "MI_Metal", z1=400)
-    wall_y(w / 2, x0, x1, (), "MI_Metal", z1=400)
+    box(x0, x1, -w / 2, w / 2, 400, 440, "MI_Ceiling", name="Ceiling")
+    for y in (-w / 2 + 45, w / 2 - 45):  # painted walkway lines
+        box(x0, x1, y - 4, y + 4, 0, 0.6, "MI_HazardYellow", "Geometry/Trim", "Line")
+    wall_y(-w / 2, x0, x1, (), "MI_CorridorWall", z1=400)
+    wall_y(w / 2, x0, x1, (), "MI_CorridorWall", z1=400)
     # pipes along the corridor ceiling
     for y in (-w / 2 + 50, w / 2 - 50):
         p = eas.spawn_actor_from_object(CYL, unreal.Vector((x0 + x1) / 2, y, 360))
@@ -146,6 +150,7 @@ def wall_text(x, y, z, yaw, text, size=60.0, color=(40, 200, 255)):
     c.set_editor_property("text", unreal.Text(text))
     c.set_editor_property("world_size", size)
     c.set_editor_property("horizontal_alignment", unreal.HorizTextAligment.EHTA_CENTER)
+    c.set_editor_property("text_material", L("/Engine/EngineMaterials/UnlitText"))
     c.set_editor_property("text_render_color", unreal.Color(r=color[0], g=color[1], b=color[2], a=255))
     return label(a, "Sign", "Signs")
 
@@ -154,8 +159,24 @@ def enemy(kind, x, y, yaw=180.0, folder="Enemies"):
     return spawn(L(f"/Game/Characters/Enemies/BP_Enemy_{kind}").generated_class(), (x, y, 100), yaw, kind, folder)
 
 
-def pickup(kind, x, y, **props):
-    return spawn(G(f"BP_Pickup_{kind}"), (x, y, 0), name=f"Pickup_{kind}", folder="Gameplay/Pickups", **props)
+def table(x0, x1, y0, y1, h=90):
+    box(x0, x1, y0, y1, h - 8, h, "MI_Metal", "Props", "TableTop")
+    for x in (x0 + 8, x1 - 8):
+        for y in (y0 + 8, y1 - 8):
+            box(x - 5, x + 5, y - 5, y + 5, 0, h - 8, "MI_MetalDark", "Props", "TableLeg")
+
+
+def pillar(x, y):
+    box(x - 45, x + 45, y - 45, y + 45, 0, H, "MI_WallDark", "Geometry/Pillars", "Pillar")
+    box(x - 50, x + 50, y - 50, y + 50, 0, 45, "MI_HazardYellow", "Geometry/Pillars", "PillarBase")
+
+
+def beam(x, y0, y1):
+    box(x - 20, x + 20, y0, y1, H - 45, H, "MI_MetalDark", "Geometry/Beams", "Beam")
+
+
+def pickup(kind, x, y, z=0, **props):
+    return spawn(G(f"BP_Pickup_{kind}"), (x, y, z), name=f"Pickup_{kind}", folder="Gameplay/Pickups", **props)
 
 
 # ================= geometry =================
@@ -165,25 +186,25 @@ room(0, 1600, -800, 800, gaps_e=[(0, DOOR_W, DOOR_H)])
 corridor(1600, 3200)
 # R2 generator hall A + storage
 room(3200, 5600, -1400, 1400, gaps_w=[(0, DOOR_W, DOOR_H)], gaps_e=[(0, DOOR_W, DOOR_H)], gaps_n=[(4400, DOOR_W, DOOR_H)])
-room(3600, 5200, 1400, 2600, floor="MI_ConcreteDark")
+room(3600, 5200, 1400, 2600, south=False)
 corridor(5600, 7200)
 # R3 power lab
 room(7200, 9600, -1400, 1400, gaps_w=[(0, DOOR_W, DOOR_H)], gaps_e=[(0, DOOR_W, DOOR_H)])
 corridor(9600, 11200)
 # R4 server room + generator C room
 room(11200, 13600, -1400, 1400, gaps_w=[(0, DOOR_W, DOOR_H)], gaps_e=[(0, DOOR_W, DOOR_H)], gaps_n=[(12400, DOOR_W, DOOR_H)])
-room(11600, 13200, 1400, 2600)
+room(11600, 13200, 1400, 2600, south=False)
 corridor(13600, 15200)
 # R5 extraction
-room(15200, 17200, -1000, 1000, gaps_w=[(0, DOOR_W, DOOR_H)], floor="MI_MetalDark", wall="MI_Metal")
+room(15200, 17200, -1000, 1000, gaps_w=[(0, DOOR_W, DOOR_H)], floor="MI_Floor", wall="MI_WallDark")
 
 # ================= R1: security (tutorial) =================
 spawn(unreal.PlayerStart, (300, 0, 100), 0, "PlayerStart", "Gameplay")
 for x in (400, 1200):
     for y in (-400, 400):
         light(x, y, "Zone0", True)
-box(700, 1000, -700, -550, 0, 90, "MI_Metal", "Props", "Desk")
-pickup("Weapon", 850, -620, WeaponClass=L("/Game/Weapons/Blueprints/BP_Weapon_Pistol").generated_class(), PickupMessage=unreal.Text("Pistol acquired  [2]"))
+table(700, 1000, -700, -550)
+pickup("Weapon", 850, -600, 45, WeaponClass=L("/Game/Weapons/Blueprints/BP_Weapon_Pistol").generated_class(), PreviewMesh=L("/Game/Weapons/Pistol/Meshes/SKM_Pistol"), PickupMessage=unreal.Text("Pistol acquired  [2]"))
 pickup("Ammo", 950, 600)
 crate(1300, 600); crate(1300, 470, 1, 1, 0.8)
 hint(500, 0, "Sector 7 is dark. Restore power to the three generators and reach the extraction lift.", 250, 700)
@@ -202,14 +223,18 @@ pickup("Health", 2400, 180)
 for x in (3700, 4400, 5100):
     for y in (-900, 900):
         light(x, y, "Zone1")
-pickup("Weapon", 3500, -1150, WeaponClass=L("/Game/Weapons/Blueprints/BP_Weapon_Rifle").generated_class(), PickupMessage=unreal.Text("Rifle acquired  [3]"))
+pickup("Weapon", 3500, -1150, WeaponClass=L("/Game/Weapons/Blueprints/BP_Weapon_Rifle").generated_class(), PreviewMesh=L("/Game/Weapons/Rifle/Meshes/SKM_Rifle"), PickupMessage=unreal.Text("Rifle acquired  [3]"))
 hint(3450, 0, "Generator A is offline. Find a replacement fuse.", 200, 400)
 for (x, y) in ((3900, -300), (4300, 500), (4800, -500), (5100, 300), (4000, 900)):
     crate(x, y, 1.5, 1.0, 1.1)
-box(4300, 4500, -1100, -900, 0, 280, "MI_HazardYellow", "Props", "Pillar")
-gen_a = spawn(G("BP_Generator"), (5250, -1050, 0), 90, "Generator_A", "Gameplay/Objectives", ObjectiveId="GeneratorA", RequiredItem="Fuse", TargetTag="Zone1")
-spawn(G("BP_KeyItem"), (4400, 2350, 60), 0, "Fuse", "Gameplay/Objectives")
-box(4200, 4600, 2450, 2560, 0, 100, "MI_Metal", "Props", "Shelf")
+crate(4400, -1000, 1.4, 1.4, 1.8)
+for x in (4050, 4750):
+    beam(x, -1400, 1400)
+    for y in (-750, 750):
+        pillar(x, y)
+gen_a = spawn(G("BP_Generator"), (5250, -1150, 0), 180, "Generator_A", "Gameplay/Objectives", ObjectiveId="GeneratorA", RequiredItem="Fuse", TargetTag="Zone1")
+spawn(G("BP_KeyItem"), (4400, 2490, 70), 0, "Fuse", "Gameplay/Objectives")
+table(4250, 4550, 2440, 2560)
 light(4400, 2000, "Zone1")
 crate(3800, 1700, 1.2, 1.2, 1.5); crate(5000, 1700, 1.2, 1.2, 1.5)
 pickup("Health", 5000, 2400)
@@ -231,9 +256,10 @@ for x in (7700, 8400, 9100):
 hz = spawn(G("BP_HazardField"), (8400, 0, 0), 0, "ElectrifiedFloor", "Gameplay/Hazards", ["LabGrid"])
 hz.set_actor_scale3d(unreal.Vector(3.0, 7.0, 1.0))
 hint(7400, 0, "The floor grid is live. Find a way to cut its power.", 150, 400)
-spawn(G("BP_Switch"), (7300, 1250, 0), -90, "GridLever", "Gameplay/Objectives", TargetTag="LabGrid")
-box(7250, 7600, 1150, 1360, 0, 90, "MI_HazardYellow", "Props", "LeverBase")
-spawn(G("BP_Generator"), (9450, 0, 0), 180, "Generator_B", "Gameplay/Objectives", ObjectiveId="GeneratorB", TargetTag="Zone2")
+spawn(G("BP_Switch"), (7500, 1352, 0), 0, "GridLever", "Gameplay/Objectives", TargetTag="LabGrid")
+box(7440, 7560, 1240, 1370, 0, 0.8, "MI_HazardYellow", "Props", "LeverMark")
+wall_text(7500, 1376, 210, -90, "FLOOR GRID POWER", 26, (255, 170, 60))
+spawn(G("BP_Generator"), (9500, -420, 0), -90, "Generator_B", "Gameplay/Objectives", ObjectiveId="GeneratorB", TargetTag="Zone2")
 for (x, y) in ((9200, -700), (9200, 700), (7600, -700)):
     crate(x, y, 1.0, 1.6, 1.2)
 enemy("Rifleman", 9300, -1000, 180)
@@ -241,9 +267,13 @@ enemy("Rifleman", 9300, 1000, 180)
 pickup("Health", 7400, -1200)
 wall_text(7220, -1000, 300, 0, "OVERRIDE CODE:\nCHARLIE - ALPHA - BRAVO", 45, (255, 200, 40))
 
+for x in (7790, 9010):  # painted edge around the live grid
+    box(x - 10, x + 10, -1380, 1380, 0, 1.5, "MI_HazardYellow", "Geometry/Trim", "HazardLine")
+for x in (7600, 9200):
+    beam(x, -1400, 1400)
 for (x, y) in ((9450, 1250), (9450, -1250), (7350, -1250)):
     prop("SM_Barrel", x, y, y % 70)
-prop("SM_Console", 7350, -900, 90)
+prop("SM_Console", 7270, -1000, 90)
 
 # ================= C3 =================
 light(10400, 0, "Zone2", False, 390)
@@ -253,19 +283,23 @@ pickup("Ammo", 10400, 180)
 for x in (11700, 12400, 13100):
     for y in (-900, 900):
         light(x, y, "Zone3")
-for i, x in enumerate(range(11600, 13300, 400)):
-    for yy in (-1200, -1000, -800, 400, 600, 800):
-        prop("SM_ServerRack", x + 100, yy, 180 if yy > 0 else 0, 1.0, 0, "Props/Servers")
+RACK = 102  # rack width: closed rows with walkable aisles between them, fronts face the middle of the hall
+for y, yaw in ((-1050, -90), (-600, -90), (450, 90), (850, 90)):
+    for x0 in (11650, 12700):
+        for i in range(6):
+            prop("SM_ServerRack", x0 + i * RACK, y, yaw, 1.0, 0, "Props/Servers")
+for x in (12050, 12750):
+    beam(x, -1400, 1400)
 cons = []
-for i, (name, x) in enumerate((("ALPHA", 11900), ("BRAVO", 12400), ("CHARLIE", 12900))):
-    c = spawn(G("BP_SequenceConsole"), (x, 1280, 0), -90, "Console_" + name, "Gameplay/Puzzle", ConsoleIndex=i, Symbol=unreal.Text(name))
+for i, (name, x) in enumerate((("ALPHA", 11650), ("BRAVO", 12000), ("CHARLIE", 12800))):
+    c = spawn(G("BP_SequenceConsole"), (x, 1300, 0), 0, "Console_" + name, "Gameplay/Puzzle", ConsoleIndex=i, Symbol=unreal.Text(name))
     cons.append(c)
 pz = spawn(G("BP_SequencePuzzle"), (12400, 1370, 400), -90, "SequencePuzzle", "Gameplay/Puzzle", TargetTag="ServerDoor", ObjectiveId="Puzzle")
 pz.set_editor_property("Consoles", cons)
 pz.set_editor_property("CorrectOrder", [2, 0, 1])
 pz.get_editor_property("Hint").set_editor_property("text", unreal.Text("ENTER OVERRIDE SEQUENCE"))
 door(12400, 1400, 0, "ServerDoor")
-spawn(G("BP_Generator"), (12400, 2400, 0), -90, "Generator_C", "Gameplay/Objectives", ObjectiveId="GeneratorC", TargetTag="Zone3")
+spawn(G("BP_Generator"), (12400, 2450, 0), 0, "Generator_C", "Gameplay/Objectives", ObjectiveId="GeneratorC", TargetTag="Zone3")
 light(12400, 2000, "Zone3")
 hint(11400, 0, "The generator room is sealed. The override code was posted in the power lab.", 150, 400)
 enemy("Brute", 12400, 0, 180)
@@ -281,11 +315,28 @@ for x in (15700, 16700):
 spawn(G("BP_ExitLift"), (16600, 0, 0), 0, "ExtractionLift", "Gameplay/Objectives", ["Exit"])
 wall_text(17180, 0, 420, 180, "EXTRACTION", 80, (60, 255, 120))
 enemy("Rifleman", 14300, 150, 180)
+enemy("Rifleman", 16900, -650, 180)
+enemy("Brute", 16900, 650, 180)
+crate(16050, -420, 1.3, 1.3, 1.2); crate(16050, 420, 1.3, 1.3, 1.2)
+for y in (-900, 900):
+    prop("SM_Barrel", 17050, y, 20)
 pickup("Health", 13900, -180)
+
+# ================= zone names: above the way in, so the player always knows where they are =================
+for x, name in ((3200, "GENERATOR HALL A"), (7200, "POWER LAB  -  GENERATOR B"), (11200, "SERVER ROOM"), (15200, "EXTRACTION")):
+    wall_text(x - 22, 0, 350, 180, name, 34, (255, 170, 60))
+wall_text(4400, 1378, 380, -90, "FUSE STORAGE", 45, (255, 170, 60))
+tone = L("/Game/Audio/Sounds/Ambience/Lyra_RoomTone_01")
+tone.set_editor_property("looping", True); lib.save_loaded_asset(tone, False)
+amb = eas.spawn_actor_from_class(unreal.AmbientSound, unreal.Vector(300, 0, 200))
+amb.audio_component.set_editor_property("sound", tone)
+amb.audio_component.set_editor_property("volume_multiplier", 0.6)
+amb.audio_component.set_editor_property("allow_spatialization", False)
+label(amb, "RoomTone", "Audio")
 
 # ================= lighting, nav, post =================
 sky = eas.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 2000))
-sky.light_component.set_editor_property("intensity", 0.35)
+sky.light_component.set_editor_property("intensity", 1.0)
 sky.light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
 sky.light_component.set_editor_property("source_type", unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
 sky.light_component.set_editor_property("cubemap", L("/Engine/MapTemplates/Sky/SunsetAmbientCubemap"))
@@ -318,13 +369,12 @@ eas.rebuild_brush(nav, nb)
 label(nav, "NavBounds", "Nav")
 ws = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world().get_world_settings()
 ws.set_editor_property("default_game_mode", L("/Game/Core/Framework/BP_EndtermGameMode").generated_class())
-cam = eas.spawn_actor_from_class(unreal.CameraActor, unreal.Vector(0, 0, 300))
-cam.set_actor_label("ShotCam")
-cam.get_editor_property("camera_component").set_editor_property("constrain_aspect_ratio", False)
 unreal.SystemLibrary.execute_console_command(None, "RebuildNavigation")
 for a in eas.get_all_level_actors():
     if isinstance(a, unreal.RecastNavMesh):
         a.set_editor_property("runtime_generation", unreal.RuntimeGenerationType.DYNAMIC)
 unreal.SystemLibrary.execute_console_command(None, "RebuildNavigation")
-les.save_current_level()
+world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+if not unreal.EditorLoadingAndSavingUtils.save_map(world, MAP):
+    raise RuntimeError('save failed')
 Path("D:/Projects/UnrealProjects/UniProjects/Task0/Saved/endterm_out.json").write_text(json.dumps({"actors": count["n"]}))

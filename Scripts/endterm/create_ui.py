@@ -80,6 +80,8 @@ def bar(w):
 
 wbp = recreate(U, "WBP_HUD")
 build(wbp, canvas([
+    border("DamageFlash", (0.75, 0.0, 0.0, 0.28), [], FULL, var=True),
+    text("TXT_HitMarker", "\u00d7", 44, WHITE, {"anchors": (0.5, 0.5, 0.5, 0.5), "align": (0.5, 0.5), "auto": True}, var=True, just="Center"),
     border("ObjectivePanel", (0.02, 0.025, 0.03, 0.6), [
         vbox("ObjectiveBox", [
             text("TXT_ObjectiveHeader", "OBJECTIVE", 16, AMBER),
@@ -99,5 +101,7 @@ build(wbp, canvas([
             text("TXT_Ammo", "", 40, WHITE, var=True, just="Right"),
         ])], {"anchors": (1, 1, 1, 1), "align": (1, 1), "pos": (-32, -32), "auto": True}, pad=14),
 ]))
+for n in ("DamageFlash", "TXT_HitMarker"):
+    unreal.find_object(None, f"{U}/WBP_HUD.WBP_HUD:WidgetTree.{n}").set_visibility(unreal.SlateVisibility.HIDDEN)
 out["WBP_HUD"] = finish(wbp)
 Path("D:/Projects/UnrealProjects/UniProjects/Task0/Saved/endterm_out.json").write_text(json.dumps(out, indent=1))

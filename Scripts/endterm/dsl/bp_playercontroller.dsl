@@ -64,3 +64,7 @@
   ; [0.3 0.5 0.8] Gameplay actors talk to the controller, never to widgets directly
   (if (`KismetSystemLibrary.IsValid` (`self.HUDWidget`))
     (`/Game/UI/Endterm/WBP_HUD.ShowMessage` (`self.HUDWidget`) Message Duration)))
+
+(fn `ShowHitMarker`
+  (if (`KismetSystemLibrary.IsValid` (`self.HUDWidget`))
+    (`/Game/UI/Endterm/WBP_HUD.ShowHitMarker` (`self.HUDWidget`) bKill)))

@@ -25,6 +25,12 @@
   (if (or (< Index 0) (>= Index (`KismetArrayLibrary.Array_Length` (`self.Weapons`))))
     (return))
   (`self.StopFire`)
+  ; [0.3 0.7 0.3] Changing weapon cancels a reload in progress
+  (if (`self.bIsReloading`)
+    (`KismetSystemLibrary.K2_ClearTimer` self "FinishReload")
+    (bind (OwnerChar bIsChar) (cast `Character` (`self.GetOwner`) :!pure true))
+    (if bIsChar
+      (`Character.StopAnimMontage` OwnerChar null)))
   (bind Old (`self.GetCurrentWeapon`))
   (if (`KismetSystemLibrary.IsValid` Old)
     (`Actor.SetActorHiddenInGame` Old true))
@@ -97,20 +103,34 @@
     (`/Game/Weapons/Blueprints/BP_WeaponBase.Reload` Current)
     (`self.OnAmmoChanged` (`/Game/Weapons/Blueprints/BP_WeaponBase.AmmoInClip` Current) (`/Game/Weapons/Blueprints/BP_WeaponBase.ReserveAmmo` Current))))
 
-(fn `AddAmmoToCurrent`
+(fn `AddAmmoToWeapons`
+  ; [0.3 0.7 0.3] The weapon in hand is refilled first, then any other gun that still has room
   (bind Current (`self.GetCurrentWeapon`))
-  (if (not (`KismetSystemLibrary.IsValid` Current))
-    (return false))
-  (bind bAdded (`/Game/Weapons/Blueprints/BP_WeaponBase.AddAmmo` Current Amount))
-  (`self.OnAmmoChanged` (`/Game/Weapons/Blueprints/BP_WeaponBase.AmmoInClip` Current) (`/Game/Weapons/Blueprints/BP_WeaponBase.ReserveAmmo` Current))
-  (return bAdded))
+  (if (`KismetSystemLibrary.IsValid` Current)
+    (if (`/Game/Weapons/Blueprints/BP_WeaponBase.AddAmmo` Current Amount)
+      (`self.OnAmmoChanged` (`/Game/Weapons/Blueprints/BP_WeaponBase.AmmoInClip` Current) (`/Game/Weapons/Blueprints/BP_WeaponBase.ReserveAmmo` Current))
+      (return true)))
+  (for Owned (`self.Weapons`)
+    (if (`/Game/Weapons/Blueprints/BP_WeaponBase.AddAmmo` Owned Amount)
+      (return true)))
+  (return false))
+
+(fn `EquipSlot`
+  ; [0.3 0.5 0.8] Keys 1-3: each weapon has a fixed slot, whatever order it was found in
+  (for Owned (`self.Weapons`)
+    (if (and (== (`/Game/Weapons/Blueprints/BP_WeaponBase.SlotNumber` Owned) SlotNumber) (!= Owned (`self.GetCurrentWeapon`)))
+      (`self.EquipIndex` (`KismetArrayLibrary.Array_Find` (`self.Weapons`) Owned))
+      (return))))
 
 (fn `GetAim`
   ; [0.6 0.3 0.7] Players aim from the camera, AI from its eyes along the control rotation
   (bind (OwnerPawn bIsPawn) (cast `Pawn` (`self.GetOwner`) :!pure true))
   (if (and bIsPawn (`Pawn.IsPlayerControlled` OwnerPawn))
     (bind Cam (`GameplayStatics.GetPlayerCameraManager` 0))
-    (return (`PlayerCameraManager.GetCameraLocation` Cam) (`KismetMathLibrary.GetForwardVector` (`PlayerCameraManager.GetCameraRotation` Cam))))
+    (bind CamLoc (`PlayerCameraManager.GetCameraLocation` Cam))
+    (bind Fwd (`KismetMathLibrary.GetForwardVector` (`PlayerCameraManager.GetCameraRotation` Cam)))
+    ; start level with the player, so nothing between the camera and the hero stops the bullet
+    (return (+ CamLoc (* Fwd (`KismetMathLibrary.Dot_VectorVector` (- (`Actor.K2_GetActorLocation` OwnerPawn) CamLoc) Fwd))) Fwd))
   (bind (EyeLoc EyeRot) (`Actor.GetActorEyesViewPoint` OwnerPawn))
   (return EyeLoc (`KismetMathLibrary.GetForwardVector` EyeRot)))
 
@@ -121,3 +141,4 @@
   ; [0.5 0.5 0.5] Replace the starting loadout with a single weapon (used by enemy types)
   (`KismetArrayLibrary.Array_Clear` (`self.StartingWeapons`))
   (`KismetArrayLibrary.Array_Add` (`self.StartingWeapons`) WeaponClass))
+

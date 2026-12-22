@@ -33,6 +33,10 @@
   ; [0.8 0.2 0.2] Bar turns red when health is low
   (bind Pct (`KismetMathLibrary.SafeDivide` Health MaxHealth))
   (`ProgressBar.SetPercent` (`self.PB_Health`) Pct)
+  (if (< Pct (`self.LastHealthPercent`))
+    (`Widget.SetVisibility` (`self.DamageFlash`) "HitTestInvisible")
+    (`KismetSystemLibrary.K2_SetTimer` self "HideDamageFlash" 0.12 false))
+  (set `self.LastHealthPercent` Pct)
   (`ProgressBar.SetFillColorAndOpacity` (`self.PB_Health`) (`KismetMathLibrary.LinearColorLerp` (struct :`R` 0.92 :`G` 0.22 :`B` 0.2 :`A` 1.0) (struct :`R` 0.35 :`G` 0.9 :`B` 0.45 :`A` 1.0) Pct)))
 
 (event `HandleWeaponChanged`
@@ -77,3 +81,19 @@
 
 (event `ClearMessage`
   (`TextBlock.SetText` (`self.TXT_Message`) ""))
+
+(event `HideDamageFlash`
+  (`Widget.SetVisibility` (`self.DamageFlash`) "Hidden"))
+
+(event `ShowHitMarker`
+  (params (bKill :type Boolean))
+  ; [0.8 0.2 0.2] White cross on a hit, red cross on a kill
+  (if bKill
+    (`TextBlock.SetColorAndOpacity` (`self.TXT_HitMarker`) (struct :`SpecifiedColor` (struct :`R` 1.0 :`G` 0.1 :`B` 0.05 :`A` 1.0)))
+    (else
+      (`TextBlock.SetColorAndOpacity` (`self.TXT_HitMarker`) (struct :`SpecifiedColor` (struct :`R` 1.0 :`G` 1.0 :`B` 1.0 :`A` 1.0)))))
+  (`Widget.SetVisibility` (`self.TXT_HitMarker`) "HitTestInvisible")
+  (`KismetSystemLibrary.K2_SetTimer` self "HideHitMarker" (select `bool` bKill :true 0.35 :false 0.12) false))
+
+(event `HideHitMarker`
+  (`Widget.SetVisibility` (`self.TXT_HitMarker`) "Hidden"))

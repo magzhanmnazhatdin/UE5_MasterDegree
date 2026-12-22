@@ -11,7 +11,7 @@
     (`AIController.StopMovement` OwnerController)
     (`self.FinishExecute` true)
     (return))
-  (`AIController.MoveToActor` OwnerController TargetActor (* (`/Game/Characters/Enemies/BP_EnemyBase.AttackRange` Enemy) 0.7) true true true "None" true)
+  (`AIController.MoveToActor` OwnerController TargetActor 80.0 true true true "None" true)
   (set `self.CachedController` OwnerController)
   (set `self.CachedEnemy` Enemy)
   (set `self.CachedTarget` TargetActor)

@@ -61,7 +61,7 @@
 (event `EnhancedInput|/Game/Input/Actions/IA_SelectSlot`
   (params (ActionValue :type "Float (double-precision)") (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_SelectSlot.IA_SelectSlot"))
   (:`Started`
-    (`/Game/Core/Components/BPC_WeaponHandler.EquipIndex` (`self.WeaponHandler`) (- (`KismetMathLibrary.Round` ActionValue) 1))))
+    (`/Game/Core/Components/BPC_WeaponHandler.EquipSlot` (`self.WeaponHandler`) (`KismetMathLibrary.Round` ActionValue))))
 
 (event `self.ReceiveAnyDamage`
   (params (Damage :type "Float (single-precision)") (DamageType :type "DamageType Object Reference") (InstigatedBy :type "Controller Object Reference") (DamageCauser :type "Actor Object Reference"))
@@ -110,7 +110,7 @@
   (return (`/Game/Core/Components/BPC_Health.Heal` (`self.Health`) Amount)))
 
 (fn `ReceiveAmmo`
-  (return (`/Game/Core/Components/BPC_WeaponHandler.AddAmmoToCurrent` (`self.WeaponHandler`) Amount)))
+  (return (`/Game/Core/Components/BPC_WeaponHandler.AddAmmoToWeapons` (`self.WeaponHandler`) Amount)))
 
 (fn `ReceiveWeapon`
   (bind (WeaponBP bIsWeapon) (castclass `/Game/Weapons/Blueprints/BP_WeaponBase` WeaponClass :!pure true))

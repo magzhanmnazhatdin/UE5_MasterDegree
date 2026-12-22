@@ -22,7 +22,7 @@
 
 (fn `SetTarget`
   (bind (Enemy bIsEnemy) (cast `/Game/Characters/Enemies/BP_EnemyBase` (`self.K2_GetPawn`) :!pure true))
-  (if (or (not bIsEnemy) (not (`KismetSystemLibrary.IsValid` NewTarget)))
+  (if (or (not bIsEnemy) (not (`KismetSystemLibrary.IsValid` NewTarget)) (!= NewTarget (`GameplayStatics.GetPlayerPawn` 0)))
     (return))
   (if (`/Game/Characters/Enemies/BP_EnemyBase.bIsDead` Enemy)
     (return))

@@ -5,5 +5,8 @@
     (return false))
   (`/Game/Core/Components/BPC_Inventory.AddItem` Inventory (`self.ItemId`))
   (`self.ShowMessage` (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` "Picked up: " (`KismetTextLibrary.Conv_TextToString` (`self.ItemName`)))) 3.0)
-  (`self.K2_DestroyActor`)
+  ; hide now, destroy a moment later, so the code that called us can finish safely
+  (`self.SetActorHiddenInGame` true)
+  (`self.SetActorEnableCollision` false)
+  (`self.SetLifeSpan` 0.5)
   (return true))

@@ -9,6 +9,11 @@
   ; [0.8 0.2 0.2] Ignore damage after death, clamp health and announce changes
   (if (or (`self.bIsDead`) (<= Damage 0.0))
     (return))
+  ; [0.5 0.5 0.5] No friendly fire: enemies cannot hurt each other
+  (bind (OwnerPawn bIsPawn) (cast `Pawn` (`self.GetOwner`) :!pure true))
+  (if (and bIsPawn (`KismetSystemLibrary.IsValid` InstigatedBy))
+    (if (== (`Controller.IsPlayerController` InstigatedBy) (`Pawn.IsPlayerControlled` OwnerPawn))
+      (return)))
   (set `self.Health` (`KismetMathLibrary.FClamp` (- (`self.Health`) Damage) 0.0 (`self.MaxHealth`)))
   (`self.OnHealthChanged` (`self.Health`) (`self.MaxHealth`))
   (if (<= (`self.Health`) 0.0)
