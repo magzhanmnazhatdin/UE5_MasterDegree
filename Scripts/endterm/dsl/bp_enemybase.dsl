@@ -2,9 +2,6 @@
   ; [0.5 0.5 0.5] Each enemy type only fills in data; the components and logic live here
   (if (`KismetSystemLibrary.IsValid` (`self.BodyMesh`))
     (`SkinnedMeshComponent.SetSkinnedAssetAndUpdate` (`self.Mesh`) (`self.BodyMesh`) true))
-  (if (`KismetSystemLibrary.IsValid` (`self.BodyMaterialA`))
-    (`PrimitiveComponent.SetMaterial` (`self.Mesh`) 0 (`self.BodyMaterialA`))
-    (`PrimitiveComponent.SetMaterial` (`self.Mesh`) 1 (`self.BodyMaterialB`)))
   (`SceneComponent.SetWorldScale3D` (`self.Mesh`) (`KismetMathLibrary.Conv_DoubleToVector` (`self.MeshScale`)))
   (`/Game/Core/Components/BPC_Health.SetMaxHealthValue` (`self.Health`) (`self.EnemyMaxHealth`))
   (if (`KismetSystemLibrary.IsValidClass` (`self.StartWeapon`))

@@ -1,0 +1,62 @@
+{
+ "source_hips_world": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "manny_root_world": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "forward_manny": [
+  0.11254150420427322,
+  -0.9936469793319702
+ ],
+ "forward_source": [
+  0.07341625541448593,
+  -0.9973013997077942
+ ],
+ "left_right_consistent": true,
+ "map_missing": [
+  "neck_02"
+ ],
+ "groups_renamed": 52,
+ "groups_merged": [],
+ "groups_unknown": [],
+ "max_joint_error": 0.0,
+ "bone_count": 88,
+ "materials": [
+  "Ch18_Body"
+ ],
+ "triangles": 41532,
+ "height_mesh": 1.773,
+ "textures": {
+  "Ch18_Body": [
+   [
+    "Ch18_1001_Diffuse.png",
+    [
+     "BSDF_PRINCIPLED.Base Color"
+    ]
+   ],
+   [
+    "Ch18_1001_Normal.png",
+    [
+     "NORMAL_MAP.Color"
+    ]
+   ],
+   [
+    "Ch18_1001_Specular.png",
+    [
+     "BSDF_PRINCIPLED.Specular IOR Level"
+    ]
+   ],
+   [
+    "Ch18_1001_Glossiness.png",
+    [
+     "BSDF_PRINCIPLED.Roughness"
+    ]
+   ]
+  ]
+ }
+}

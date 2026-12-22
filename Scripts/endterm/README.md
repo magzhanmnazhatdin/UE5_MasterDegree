@@ -9,4 +9,6 @@ They run inside the open UE 5.9 editor (`python -I ue.py script.py`). The projec
 - `blender_props.py` (parts of every prop), `prop_kit.py` (shapes, worn materials, baking, export): props in Blender
 - `import_props.py`, `props_to_bps.py`: import textures, materials and meshes, then fit them into the Blueprints
 - `prop_icons.py` (Blender), `icon_dump.py` + `icon_render.py` (weapons): inventory icons
+- `blender_rerig.py` (Blender): moves a Mixamo character onto the Manny bones and unpacks its textures
+- `setup_enemy_models.py`: imports the two enemy models, builds their materials and puts them into the enemy Blueprints. The original Mixamo files are not in the repository, only the transferred `SourceAssets/Rerig/SKM_*_Manny.fbx`
 - `fix_weapon_meshes.py`: correct size and collision of the axe and rifle models

@@ -63,6 +63,7 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 ## Assets
 
 - Hero: a SWAT character re-rigged onto the UE5 Manny skeleton, so all Manny/Lyra animations work without retargeting.
+- Enemies: Mixamo characters *Vanguard* (brute) and *Ch18* (rifleman), moved onto the same Manny skeleton with `Scripts/endterm/blender_rerig.py`. They share the master material `M_Enemy`.
 - Animations and sounds: from the Lyra Starter Game sample (Epic Games).
 - Props (generator, fuse, lever, console, crate, barrel, server rack, medkit, ammo box, ceiling lamp): modelled in Blender after ChatGPT-generated reference photos, one photo per prop (`SourceAssets/Props/Reference`). `Scripts/endterm/blender_props.py` builds the parts and bakes the worn paint, rust and dirt into colour, roughness/metal and normal textures; all props share the master material `M_Prop`.
 - Weapons: existing project assets.

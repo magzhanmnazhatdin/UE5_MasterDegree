@@ -125,15 +125,6 @@ mi("MI_AxeSteel", L(f"{M}/M_Solid"), (0.13, 0.135, 0.145), 0.38, 0.9)
 MEL.set_material_instance_parent(L(f"{M}/MI_Electric"), grid); lib.save_loaded_asset(L(f"{M}/MI_Electric"), False)
 axe = L("/Game/Weapons/Axe/Meshes/SM_Axe"); axe.set_material(0, L(f"{M}/MI_AxeSteel")); lib.save_loaded_asset(axe, False)
 
-# ---------- enemy skins: riflemen in dark blue, the brute in rust red
-for who, tint in (("Rifleman", (0.10, 0.19, 0.34)), ("Brute", (0.45, 0.07, 0.03))):
-    for k in ("01", "02"):
-        n, d = f"MI_{who}_{k}", "/Game/Characters/Enemies/Materials"
-        i = L(f"{d}/{n}") if lib.does_asset_exist(f"{d}/{n}") else at.create_asset(n, d, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
-        MEL.set_material_instance_parent(i, L(f"/Game/Characters/Mannequins/Materials/Manny/MI_Manny_{k}_New"))
-        MEL.set_material_instance_vector_parameter_value(i, "Paint Tint", unreal.LinearColor(*tint, 1))
-        lib.save_loaded_asset(i, False)
-
 # ---------- shot effect actors
 CUBE, SPH = L("/Engine/BasicShapes/Cube"), L("/Engine/BasicShapes/Sphere")
 
@@ -181,15 +172,6 @@ wh = L("/Game/Core/Components/BPC_WeaponHandler")
 u.fn(wh, "EquipSlot", [("SlotNumber", "Integer")])
 u.fn(wh, "AddAmmoToWeapons", [("Amount", "Integer")], [("bAdded", "Boolean")])
 out["wh"] = u.compile_save(wh)
-
-# ---------- enemies: skin data
-eb = L("/Game/Characters/Enemies/BP_EnemyBase")
-u.var(eb, "BodyMaterialA", "MaterialInterface Object Reference", "Enemy"); u.var(eb, "BodyMaterialB", "MaterialInterface Object Reference", "Enemy")
-out["eb"] = u.compile_save(eb)
-for n in ("Rifleman", "Brute"):
-    b = L("/Game/Characters/Enemies/BP_Enemy_" + n); u.BT.compile_blueprint(b); d = u.cdo(b)
-    d.set_editor_property("BodyMaterialA", L(f"/Game/Characters/Enemies/Materials/MI_{n}_01")); d.set_editor_property("BodyMaterialB", L(f"/Game/Characters/Enemies/Materials/MI_{n}_02"))
-    u.compile_save(b)
 
 # ---------- pickups and interactables: no material overrides, props show their own materials
 for n in ("BP_InteractableBase", "BP_PickupBase", "BP_KeyItem"):

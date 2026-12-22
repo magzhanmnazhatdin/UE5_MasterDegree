@@ -1,19 +1,21 @@
-"""Re-rig the Swat mesh onto the UE5 Manny skeleton (same bone names, hierarchy and axes).
+"""Moves any Mixamo character onto the UE5 Manny skeleton (same bone names, hierarchy and axes).
 
-Run headless:  blender -b --factory-startup --python blender_rerig_swat.py
-Inputs : SourceAssets/Rerig/Swat_Original.fbx, SourceAssets/Rerig/SKM_Manny_Simple.fbx (exported from UE)
-Outputs: SourceAssets/Rerig/SKM_Swat_Manny.fbx, SourceAssets/Rerig/Swat_Manny_Rerig.blend, rerig_report.json
+Run headless:  blender -b --factory-startup --python blender_rerig.py -- <source.fbx> <Name> [output folder]
+Inputs : the character (Mixamo FBX), SourceAssets/Rerig/SKM_Manny_Simple.fbx (exported from UE)
+Outputs: SKM_<Name>_Manny.fbx, <Name>_report.json, Textures/<Name>/*
 
-Idea: take Manny's armature, move every joint to the matching Swat (Mixamo) joint while keeping
-each bone's local axes (we rotate the bone frame by the smallest rotation that points it at its
-new child). Then the Swat mesh keeps its own Mixamo skin weights, renamed to Manny bone names.
-Animations made for Manny then play on Swat directly (no retargeting).
+Idea: take Manny's armature, move every joint to the matching Mixamo joint while keeping each bone's
+local axes (the bone frame is turned by the smallest rotation that points it at its new child).
+The mesh keeps its own skin weights, renamed to Manny bone names; weights of bones Manny does not
+have go to the nearest mapped parent. Animations made for Manny then play directly (no retargeting).
 """
-import bpy, json
+import bpy, json, sys
 from mathutils import Vector, Matrix
 from pathlib import Path
 
 D = Path("D:/Projects/UnrealProjects/UniProjects/Task0/SourceAssets/Rerig")
+SRC, NAME = sys.argv[sys.argv.index("--") + 1:][:2]
+OUT = Path((sys.argv[sys.argv.index("--") + 3:] or [str(D)])[0])
 report = {}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -27,31 +29,40 @@ def import_fbx(path):
 
 
 def flatten(objs):
-    """Remove the 0.01 FBX empty, bake all transforms. Returns (armature, mesh, root_bone_world_pos)."""
+    """Drop the FBX empties, join all meshes, bake transforms, strip "mixamorig:". Returns (armature, mesh, armature position)."""
     arm = next(o for o in objs if o.type == "ARMATURE")
-    mesh = next(o for o in objs if o.type == "MESH")
-    empties = [o for o in objs if o.type == "EMPTY"]
+    meshes = [o for o in objs if o.type == "MESH"]
     root_pos = arm.matrix_world.translation.copy()
-    for o in (arm, mesh):
+    for o in [arm] + meshes:
         mw = o.matrix_world.copy()
         o.parent = None
         o.matrix_world = mw
-    for e in empties:
+    for e in [o for o in objs if o.type == "EMPTY"]:
         bpy.data.objects.remove(e)
     bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = mesh = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
     for o in (arm, mesh):
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for g in mesh.vertex_groups:
+        g.name = g.name.split(":")[-1]
+    for b in arm.data.bones:      # Blender renames matching groups together with the bone
+        b.name = b.name.split(":")[-1]
     return arm, mesh, root_pos
 
 
-swat_objs = import_fbx(D / "Swat_Original.fbx")
-swat_arm, swat_mesh, swat_hips = flatten(swat_objs)
+src_objs = import_fbx(SRC)
+src_arm, src_mesh, src_hips = flatten(src_objs)
 manny_objs = import_fbx(D / "SKM_Manny_Simple.fbx")
 manny_arm, manny_mesh, manny_root = flatten(manny_objs)
-report["swat_hips_world"] = list(swat_hips)
+report["source_hips_world"] = list(src_hips)
 report["manny_root_world"] = list(manny_root)
 
 
@@ -59,25 +70,26 @@ def heads(arm):
     return {b.name: (arm.matrix_world @ b.head_local).copy() for b in arm.data.bones}
 
 
-sw = heads(swat_arm)
-sw["Hips"] = swat_hips
+sw = heads(src_arm)
+sw.setdefault("Hips", src_hips)      # exports from UE turn the root bone into the armature object
+src_hips = sw["Hips"]
 mn = heads(manny_arm)
 
 # --- face the same way -------------------------------------------------------------------
 fwd_m = (mn["ball_l"] - mn["foot_l"]).to_2d().normalized()
 fwd_s = (sw["LeftToeBase"] - sw["LeftFoot"]).to_2d().normalized()
-report["forward_manny"], report["forward_swat"] = list(fwd_m), list(fwd_s)
+report["forward_manny"], report["forward_source"] = list(fwd_m), list(fwd_s)
 if fwd_m.dot(fwd_s) < 0:
     rot = Matrix.Rotation(3.14159265, 4, "Z")
-    for o in (swat_arm, swat_mesh):
+    for o in (src_arm, src_mesh):
         o.matrix_world = rot @ o.matrix_world
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     sw = {k: rot @ v for k, v in sw.items()}
-    swat_hips = sw["Hips"]
-    report["swat_rotated_180"] = True
+    src_hips = sw["Hips"]
+    report["source_rotated_180"] = True
 side_ok = (mn["thigh_l"].x > 0) == (sw["LeftUpLeg"].x > 0)
 report["left_right_consistent"] = side_ok
 
@@ -103,6 +115,10 @@ for mid, a, b in (("spine_02", "spine_01", "spine_03"), ("spine_04", "spine_03",
     da, db = (mn[mid] - mn[a]).length, (mn[b] - mn[mid]).length
     target[mid] = target[a].lerp(target[b], da / (da + db))
 
+if "neck_02" not in target:
+    da, db = (mn["neck_02"] - mn["neck_01"]).length, (mn["head"] - mn["neck_02"]).length
+    target["neck_02"] = target["neck_01"].lerp(target["head"], da / (da + db))
+
 AIM = {"pelvis": "spine_01", "spine_01": "spine_02", "spine_02": "spine_03", "spine_03": "spine_04",
        "spine_04": "spine_05", "spine_05": "neck_01", "neck_01": "neck_02", "neck_02": "head"}
 for s in ("l", "r"):
@@ -113,6 +129,7 @@ for s in ("l", "r"):
         AIM[f"{f}_01_{s}"] = f"{f}_02_{s}"
         AIM[f"{f}_02_{s}"] = f"{f}_03_{s}"
         AIM[f"{f}_metacarpal_{s}"] = f"{f}_01_{s}"
+    AIM[f"hand_{s}"] = next((f"{f}_01_{s}" for f in ("middle", "index", "ring") if f"{f}_01_{s}" in target), None)
 HEAD_TOP = None  # head keeps the neck's frame delta (aiming it at HeadTop rotated the head)
 
 # --- edit Manny armature -----------------------------------------------------------------
@@ -199,10 +216,17 @@ for ik, drv in IK.items():
     eb.align_roll(m.to_3x3().col[2])
 bpy.ops.object.mode_set(mode="OBJECT")
 
-# --- reskin: Swat mesh keeps its Mixamo weights, renamed to Manny bones ---------------------
+# --- reskin: mesh keeps its Mixamo weights, renamed to Manny bones ---------------------
 REV = {v: k for k, v in MAP.items()}
-EXTRA = {"LeftEye": "head", "RightEye": "head", "Jaw": "head", "HeadTop_End": "head"}
-vg = swat_mesh.vertex_groups
+PARENT = {b.name: b.parent.name if b.parent else None for b in src_arm.data.bones}
+EXTRA = {}
+for g in src_mesh.vertex_groups:
+    if g.name not in REV:
+        p = g.name
+        while p and p not in REV:
+            p = PARENT.get(p)
+        EXTRA[g.name] = REV.get(p, "head" if g.name in ("LeftEye", "RightEye", "Jaw") else "pelvis")
+vg = src_mesh.vertex_groups
 renamed, merged, unknown = [], [], []
 for g in list(vg):
     if g.name in REV:
@@ -215,7 +239,7 @@ for src, dst in EXTRA.items():
     if src in vg:
         s_idx = vg[src].index
         d = vg.get(dst) or vg.new(name=dst)
-        for v in swat_mesh.data.vertices:
+        for v in src_mesh.data.vertices:
             for ge in v.groups:
                 if ge.group == s_idx and ge.weight > 0:
                     d.add([v.index], ge.weight, "ADD")
@@ -228,25 +252,25 @@ report["groups_merged"] = merged
 report["groups_unknown"] = unknown
 
 # rebind
-for m in list(swat_mesh.modifiers):
+for m in list(src_mesh.modifiers):
     if m.type == "ARMATURE":
-        swat_mesh.modifiers.remove(m)
-mod = swat_mesh.modifiers.new("Armature", "ARMATURE")
+        src_mesh.modifiers.remove(m)
+mod = src_mesh.modifiers.new("Armature", "ARMATURE")
 mod.object = manny_arm
-swat_mesh.parent = manny_arm
-swat_mesh.matrix_parent_inverse = manny_arm.matrix_world.inverted()
-swat_mesh.name = "SKM_Swat"
-swat_mesh.data.name = "SKM_Swat"
+src_mesh.parent = manny_arm
+src_mesh.matrix_parent_inverse = manny_arm.matrix_world.inverted()
+src_mesh.name = f"SKM_{NAME}"
+src_mesh.data.name = f"SKM_{NAME}"
 
 # limit to 8 influences, normalize
 bpy.ops.object.select_all(action="DESELECT")
-swat_mesh.select_set(True)
-bpy.context.view_layer.objects.active = swat_mesh
+src_mesh.select_set(True)
+bpy.context.view_layer.objects.active = src_mesh
 bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=8)
 bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
 
-# remove old Swat armature and Manny mesh
-bpy.data.objects.remove(swat_arm)
+# remove old armature and Manny mesh
+bpy.data.objects.remove(src_arm)
 bpy.data.objects.remove(manny_mesh)
 manny_arm.name = "root"
 manny_arm.data.name = "root"
@@ -259,32 +283,44 @@ for m in MAP:
         err[m] = round(((manny_arm.matrix_world @ b.head_local) - sw[MAP[m]]).length, 5)
 report["max_joint_error"] = max(err.values()) if err else None
 report["bone_count"] = len(manny_arm.data.bones)
-report["height_mesh"] = round(swat_mesh.dimensions.z, 3)
+report["materials"] = [m.name for m in src_mesh.data.materials]
+report["triangles"] = sum(len(p.vertices) - 2 for p in src_mesh.data.polygons)
+report["height_mesh"] = round(src_mesh.dimensions.z, 3)
 
-bpy.ops.wm.save_as_mainfile(filepath=str(D / "Swat_Manny_Rerig.blend"))
+# textures packed inside the FBX go to OUT/Textures/<Name>, which material slot uses which file goes to the report
+tex = OUT / "Textures" / NAME
+report["textures"] = {}
+for m in src_mesh.data.materials:
+    for n in (m.node_tree.nodes if m and m.use_nodes else []):
+        if n.type == "TEX_IMAGE" and n.image and n.image.packed_file:
+            tex.mkdir(parents=True, exist_ok=True)
+            f = tex / Path(n.image.filepath.replace("\\", "/") or n.image.name).name
+            f.write_bytes(n.image.packed_file.data)
+            to = [f"{l.to_node.type}.{l.to_socket.name}" for l in n.outputs[0].links]
+            report["textures"].setdefault(m.name, []).append([f.name, to])
 
 # export in centimetres with unit scale 0.01 so the root bone gets scale 1 in UE
 scene = bpy.context.scene
 scene.unit_settings.system = "METRIC"
 scene.unit_settings.scale_length = 0.01
-for o in (manny_arm, swat_mesh):
+for o in (manny_arm, src_mesh):
     o.parent = None
-swat_mesh.matrix_world = Matrix.Identity(4)
-for o in (manny_arm, swat_mesh):
+src_mesh.matrix_world = Matrix.Identity(4)
+for o in (manny_arm, src_mesh):
     o.scale = (100.0, 100.0, 100.0)
     bpy.ops.object.select_all(action="DESELECT")
     o.select_set(True)
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-swat_mesh.parent = manny_arm
-swat_mesh.matrix_parent_inverse = manny_arm.matrix_world.inverted()
+src_mesh.parent = manny_arm
+src_mesh.matrix_parent_inverse = manny_arm.matrix_world.inverted()
 bpy.ops.object.select_all(action="DESELECT")
 manny_arm.select_set(True)
-swat_mesh.select_set(True)
+src_mesh.select_set(True)
 bpy.context.view_layer.objects.active = manny_arm
-bpy.ops.export_scene.fbx(filepath=str(D / "SKM_Swat_Manny.fbx"), use_selection=True,
+bpy.ops.export_scene.fbx(filepath=str(OUT / f"SKM_{NAME}_Manny.fbx"), use_selection=True,
                          object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False,
                          mesh_smooth_type="FACE", armature_nodetype="NULL", use_armature_deform_only=False,
                          primary_bone_axis="Y", secondary_bone_axis="X",
                          apply_unit_scale=True, apply_scale_options="FBX_SCALE_NONE", global_scale=1.0)
-(D / "rerig_report.json").write_text(json.dumps(report, indent=1, default=str))
+(OUT / f"{NAME}_report.json").write_text(json.dumps(report, indent=1, default=str))

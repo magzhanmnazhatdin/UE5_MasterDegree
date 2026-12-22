@@ -1,0 +1,77 @@
+{
+ "source_hips_world": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "manny_root_world": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "forward_manny": [
+  0.11254150420427322,
+  -0.9936469793319702
+ ],
+ "forward_source": [
+  0.17301081120967865,
+  -0.9849199056625366
+ ],
+ "left_right_consistent": true,
+ "map_missing": [
+  "neck_02"
+ ],
+ "groups_renamed": 52,
+ "groups_merged": [],
+ "groups_unknown": [],
+ "max_joint_error": 0.0,
+ "bone_count": 88,
+ "materials": [
+  "VanguardBodyMat",
+  "Vanguard_VisorMat"
+ ],
+ "triangles": 11376,
+ "height_mesh": 1.832,
+ "textures": {
+  "VanguardBodyMat": [
+   [
+    "vanguard_diffuse1.png",
+    [
+     "BSDF_PRINCIPLED.Base Color"
+    ]
+   ],
+   [
+    "vanguard_normal.png",
+    [
+     "NORMAL_MAP.Color"
+    ]
+   ],
+   [
+    "vanguard_specular.png",
+    [
+     "BSDF_PRINCIPLED.Specular IOR Level"
+    ]
+   ]
+  ],
+  "Vanguard_VisorMat": [
+   [
+    "vanguard_diffuse1.png",
+    [
+     "BSDF_PRINCIPLED.Base Color"
+    ]
+   ],
+   [
+    "vanguard_normal.png",
+    [
+     "NORMAL_MAP.Color"
+    ]
+   ],
+   [
+    "vanguard_specular.png",
+    [
+     "BSDF_PRINCIPLED.Specular IOR Level"
+    ]
+   ]
+  ]
+ }
+}

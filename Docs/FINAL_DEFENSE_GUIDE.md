@@ -61,7 +61,7 @@ UE 5.9, только Blueprints, ветка `feature/endterm-manny`. Стары�
 
 **Враги** (`Characters/Enemies`)
 - `BP_EnemyBase`: компоненты `Health` и `WeaponHandler`; переменные `AttackRange`, `BurstCount`, `WalkSpeed`/`ChaseSpeed`, `StartWeapon`, `EnemyMaxHealth`. Construction Script выставляет меш, масштаб, здоровье и оружие. При уроне играет реакцию и сразу замечает стрелявшего. При смерти: рэгдолл, звук, `ReportEnemyKilled`.
-- `BP_Enemy_Rifleman`: 90 HP, дистанция 1500, очередь из 3 выстрелов. `BP_Enemy_Brute`: 220 HP, дистанция 170, топор, масштаб 1.18. **Отличаются только значениями** (и цветом: стрелок синий, громила красный, материалы `BodyMaterialA/B`). `IsInAttackRange` проверяет дистанцию и прямую видимость, поэтому враг не стреляет в стену.
+- `BP_Enemy_Rifleman`: 90 HP, дистанция 1500, очередь из 3 выстрелов. `BP_Enemy_Brute`: 220 HP, дистанция 170, топор, масштаб 1.18. **Отличаются только значениями** (и моделью: `BodyMesh` = `SKM_Rifleman` или `SKM_Brute`). `IsInAttackRange` проверяет дистанцию и прямую видимость, поэтому враг не стреляет в стену.
 - `BP_EnemyController`: AI Perception (зрение 2600, угол 70°). Реагирует только на игрока. Если потерял игрока из виду, запоминает последнюю точку и через 5 с забывает цель.
 - `BB_Enemy`: ключи `TargetActor`, `HomeLocation`, `PatrolLocation`.
 - `BT_Enemy`: Selector → (1) Sequence «Combat» с декоратором «TargetActor is set», abort Both: `BTT_ApproachTarget` → `BTT_Attack` → Wait; (2) Sequence «Patrol»: `BTT_FindPatrolPoint` → MoveTo → Wait.
@@ -75,6 +75,7 @@ UE 5.9, только Blueprints, ветка `feature/endterm-manny`. Стары�
 
 ## 5. Как собран контент
 - Swat перенесён на скелет Manny (кости совпадают с Manny, анимации подходят без ретаргета).
+- Враги перенесены так же: Vanguard (громила) и Ch18 (стрелок) с Mixamo. Поэтому герой и враги используют один `ABP_Humanoid`. Материалы врагов: общий `M_Enemy` и инстансы `MI_Brute`, `MI_Rifleman`.
 - Пропсы: ChatGPT сгенерировал отдельное фото каждого пропса (`SourceAssets/Props/Reference`), по ним модели собраны в Blender скриптом `Scripts/endterm/blender_props.py`. Потёртости, ржавчина и грязь запечены в текстуры (цвет, ORM, нормали). У всех пропсов один мастер-материал `M_Prop`, для каждого свой инстанс `MI_*`; у моделей по 3 уровня LOD. Светящиеся детали отмечены цветом вершин. Подвижная ручка рычага сделана отдельным мешем `SM_LeverHandle`, экран консоли отдельным слотом материала, поэтому блюпринт может менять его цвет.
 - Уровень и сцену меню строят скрипты `Scripts/endterm/build_level.py` и `build_menu.py`, поэтому их можно пересобрать с нуля.
 - Материалы, цвета врагов и эффекты создаёт `create_polish.py`. В `M_Panel` (швы панелей и пятна на стенах), `M_ElectricGrid` (решётка под током) и `M_BulletHole` рисунок считается в ноде Custom (несколько строк HLSL прямо в материале, это не C++).

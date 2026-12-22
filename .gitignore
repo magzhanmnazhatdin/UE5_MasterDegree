@@ -36,3 +36,4 @@ Packaged/
 
 # baked prop textures: rebuilt by Scripts/endterm/blender_props.py, the game uses the imported assets
 SourceAssets/Props/Textures/
+SourceAssets/Rerig/Textures/

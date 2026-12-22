@@ -85,7 +85,7 @@ out["mesh_found"] = mesh is not None
 if mesh:
     mesh.set_editor_property("skeletal_mesh_asset", L("/Game/Characters/Swat/Mesh/SKM_Swat"))
     mesh.set_editor_property("anim_class", L("/Game/Characters/Shared/Animations/ABP_Humanoid").generated_class())
-    mesh.set_editor_property("relative_location", unreal.Vector(0, 0, -90))
+    mesh.set_editor_property("relative_location", unreal.Vector(0, 0, -96))   # the soldier's ankles sit higher than Manny's, 6 cm lower puts the soles on the floor
     mesh.set_editor_property("relative_rotation", unreal.Rotator(0, 0, -90))
 _, move = find_component(hero, "CharMoveComp")
 out["move_found"] = move is not None
