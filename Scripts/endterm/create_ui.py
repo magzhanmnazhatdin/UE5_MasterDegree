@@ -46,7 +46,7 @@ build(wbp, canvas([
     border("BG", (0.015, 0.02, 0.028, 1), [], FULL),
     border("Stripe", (0.98, 0.64, 0.14, 0.08), [], {"anchors": (0, 0.30, 1, 0.30), "pos": (0, 0), "size": (0, 330)}),
     menu_column([("BTN_Play", "PLAY"), ("BTN_Quit", "QUIT")], "BLACKOUT", "SECTOR 7  //  RESTORE THE POWER, REACH EXTRACTION", AMBER),
-    text("TXT_Controls", "WASD move   Mouse look   Shift sprint   Space jump   LMB attack   RMB aim   R reload   E interact   1-3 weapons   Esc pause",
+    text("TXT_Controls", "WASD move   Mouse look   Shift sprint   Space jump   LMB attack   RMB aim   R reload   E interact   Wheel or 1-3 weapons   Esc pause",
          16, GREY, {"anchors": (0.5, 1, 0.5, 1), "align": (0.5, 1), "pos": (0, -28), "auto": True}, just="Center", typeface="Regular"),
 ]))
 out["WBP_MainMenu"] = finish(wbp)

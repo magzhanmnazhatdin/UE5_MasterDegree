@@ -75,7 +75,7 @@ fn(ctrl, "SetTarget", [("NewTarget", "Actor Object Reference")])
 fn(ctrl, "ForgetTarget")
 BT.compile_blueprint(ctrl)
 _, perc = find_component(ctrl, "Perception")
-sight = unreal.AISenseConfig_Sight()
+sight = unreal.new_object(unreal.AISenseConfig_Sight, outer=perc)  # must live inside the component, otherwise it is not saved
 sight.set_editor_property("sight_radius", 2600.0)
 sight.set_editor_property("lose_sight_radius", 3200.0)
 sight.set_editor_property("peripheral_vision_angle_degrees", 70.0)

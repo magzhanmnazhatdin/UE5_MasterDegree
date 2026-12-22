@@ -18,16 +18,16 @@
     (return true))
   ; [0.8 0.2 0.2] Hitscan: trace static world + pawns only (triggers and pickups must not stop bullets)
   (set `self.AmmoInClip` (- (`self.AmmoInClip`) 1))
-  (bind ShotDir (`KismetMathLibrary.RandomUnitVectorInConeInDegrees` AimDirection (`self.Spread`)))
-  (bind TraceEnd (+ AimStart (* ShotDir (`self.Range`))))
-  (bind (Hit bHit) (`KismetSystemLibrary.LineTraceSingleForObjects` AimStart TraceEnd (`|MakeArray` "ObjectTypeQuery1" "ObjectTypeQuery3" :!type "EObjectTypeQuery Enum") false (`|MakeArray` Shooter self :!type "Actor Object Reference") "None" true))
+  ; the random spread is rolled once and stored, so the trace and the tracer agree
+  (set `self.ShotEnd` (+ AimStart (* (`KismetMathLibrary.RandomUnitVectorInConeInDegrees` AimDirection (`self.Spread`)) (`self.Range`))))
+  (bind (Hit bHit) (`KismetSystemLibrary.LineTraceSingleForObjects` AimStart (`self.ShotEnd`) (`|MakeArray` "ObjectTypeQuery1" "ObjectTypeQuery3" :!type "EObjectTypeQuery Enum") false (`|MakeArray` Shooter self :!type "Actor Object Reference") "None" true))
   (bind (_bh _io _t _d _loc ImpactPoint _n ImpactNormal _pm HitActor) (`GameplayStatics.BreakHitResult` Hit))
   (if bHit
-    (`GameplayStatics.ApplyPointDamage` HitActor (`self.Damage`) ShotDir Hit (`Pawn.GetController` Shooter) self null)
+    (`GameplayStatics.ApplyPointDamage` HitActor (`self.Damage`) (`KismetMathLibrary.Normal` (- (`self.ShotEnd`) AimStart) 0.0001) Hit (`Pawn.GetController` Shooter) self null)
     (`self.PlayShotEffects` ImpactPoint ImpactNormal true)
     (`self.SpawnImpact` ImpactPoint ImpactNormal HitActor)
     (else
-      (`self.PlayShotEffects` TraceEnd (0.0 0.0 1.0) false)))
+      (`self.PlayShotEffects` (`self.ShotEnd`) (0.0 0.0 1.0) false)))
   (return true))
 
 (fn `ApplyMeleeDamage`
@@ -64,11 +64,11 @@
   ; [0.3 0.7 0.3] Move rounds from the reserve into the clip
   (if (`self.bIsMelee`)
     (return false))
-  (bind Take (`KismetMathLibrary.Min` (- (`self.ClipSize`) (`self.AmmoInClip`)) (`self.ReserveAmmo`)))
-  (if (<= Take 0)
+  (set `self.RoundsToLoad` (`KismetMathLibrary.Min` (- (`self.ClipSize`) (`self.AmmoInClip`)) (`self.ReserveAmmo`)))
+  (if (<= (`self.RoundsToLoad`) 0)
     (return false))
-  (set `self.AmmoInClip` (+ (`self.AmmoInClip`) Take))
-  (set `self.ReserveAmmo` (- (`self.ReserveAmmo`) Take))
+  (set `self.AmmoInClip` (+ (`self.AmmoInClip`) (`self.RoundsToLoad`)))
+  (set `self.ReserveAmmo` (- (`self.ReserveAmmo`) (`self.RoundsToLoad`)))
   (return true))
 
 (fn `AddAmmo`

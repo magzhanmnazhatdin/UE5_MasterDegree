@@ -122,6 +122,13 @@
       (`self.EquipIndex` (`KismetArrayLibrary.Array_Find` (`self.Weapons`) Owned))
       (return))))
 
+(fn `CycleWeapon`
+  ; [0.3 0.5 0.8] Mouse wheel: next or previous carried weapon, wrapping around
+  (bind Count (`KismetArrayLibrary.Array_Length` (`self.Weapons`)))
+  (if (< Count 2)
+    (return))
+  (`self.EquipIndex` (`KismetMathLibrary.Percent_IntInt` (+ (`self.CurrentIndex`) Count (select `bool` (> Direction 0.0) :true 1 :false -1)) Count)))
+
 (fn `GetAim`
   ; [0.6 0.3 0.7] Players aim from the camera, AI from its eyes along the control rotation
   (bind (OwnerPawn bIsPawn) (cast `Pawn` (`self.GetOwner`) :!pure true))

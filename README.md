@@ -19,15 +19,15 @@ The mood is a dark bunker: red emergency lighting in the unpowered zones, a flas
 | Right mouse | Aim |
 | R | Reload |
 | E | Interact / pick up |
-| 1 / 2 / 3 | Switch weapon (axe, pistol, rifle once found) |
+| Mouse wheel or 1 / 2 / 3 | Switch weapon (axe, pistol, rifle once found) |
 | Esc or P | Pause |
 
 **Walkthrough (spoilers):**
 1. **Security room.** Pick up the pistol and ammo, then read the hints on the walls.
-2. **Hall A.** Generator A needs a **fuse**. It is in the storage room on the side, guarded by two riflemen and a brute. The rifle is in the storage room too.
-3. **Lab.** The floor in front of Generator B is **electrified**. Find the lever to cut the power to the floor, then start the generator. The wall shows the override code *CHARLIE – ALPHA – BRAVO*.
+2. **Hall A.** Generator A needs a **fuse**. It is in the *Fuse storage* room on the side, guarded by a brute; two riflemen patrol the hall. The rifle lies by the left wall of the hall.
+3. **Lab.** The floor in front of Generator B is **electrified**. Pull the *Floor grid power* lever in the corner to cut the power to the floor, then start the generator. The wall shows the override code *CHARLIE – ALPHA – BRAVO*.
 4. **Server room.** Enter the code on the three consoles in that order. A wrong console resets the sequence. The correct code opens the door to Generator C.
-5. **Extraction.** With all three generators online, the exit door opens. Step onto the lift to win.
+5. **Extraction.** With all three generators online, the exit door opens. Beat the last rifleman and brute, then step onto the lift to win.
 
 The victory screen shows your time and how many enemies you defeated. Both end screens have **Restart** and **Main Menu** buttons.
 
@@ -36,7 +36,7 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 | Requirement | Where |
 |---|---|
 | Main menu (Play, Quit) | `L_MainMenu`, `WBP_MainMenu`, `BP_MenuGameMode` |
-| HUD | `WBP_HUD`: health bar, weapon and ammo, objective counter, interaction prompt, messages |
+| HUD | `WBP_HUD`: health bar, weapon and ammo, objective counter, interaction prompt, messages, hit marker, red flash when hurt |
 | Victory / Game Over (Restart, Main Menu) | `WBP_Victory`, `WBP_GameOver`; pause menu `WBP_Pause` |
 | Objective and win/lose conditions | `BP_EndtermGameMode` through the `BPI_GameFlow` interface |
 | Weapons | Axe (melee), pistol (semi-auto), rifle (automatic), in `Content/Weapons/Blueprints`, all children of `BP_WeaponBase` |
@@ -44,7 +44,7 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 | Enemy AI | `BP_EnemyController` (AI Perception, sight) + Behavior Tree `BT_Enemy` (patrol → chase → attack) with tasks `BTT_FindPatrolPoint`, `BTT_ApproachTarget`, `BTT_Attack` |
 | Puzzles | Key item + generator, lever + electrified floor, ordered code consoles (`BP_SequencePuzzle`) |
 | Level | `L_Endterm`: 5 zones connected by corridors, with a nav mesh, lighting that changes when power returns, and pickups |
-| Feedback | Sounds for weapons, impacts, pickups, doors, generators and both endings; hit reactions; ragdoll deaths; on-screen messages |
+| Feedback | Muzzle flash, tracer, sparks and bullet holes (`BP_ShotEffect`, `BP_ImpactEffect`); hit and kill markers; sounds for weapons, impacts, pickups, doors, generators and both endings; hit reactions; ragdoll deaths; on-screen messages |
 
 ## Architecture (Blueprints, SOLID-style)
 
@@ -53,7 +53,7 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 - **Template method for interactables.** `BP_InteractableBase` handles prompts, single use, sounds and activating targets by tag. Each child (generator, key item, switch, console) overrides only `OnInteracted`. Pickups follow the same pattern with `ApplyTo`.
 - **Data over code.** Enemy types, weapons and props differ only in their default values (health, range, weapon class, display mesh). There is no per-type logic.
 - **Events, not polling.** The HUD listens to the components' event dispatchers. Interaction checks run 10 times a second on a timer, not on Tick.
-- **One animation blueprint** (`ABP_Humanoid`) drives the hero and all enemies on the Manny skeleton, using Lyra animations.
+- **One animation blueprint** (`ABP_Humanoid`) drives the hero and all enemies on the Manny skeleton, using Lyra animations. Weapons sit in the `HandGrip_R` socket and two-bone IK keeps the left hand on the gun (released while reloading).
 
 ## Assets
 
@@ -69,7 +69,7 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 - `Content/Gameplay`: interactables, puzzles, pickups, materials
 - `Content/Weapons`, `Content/UI/Endterm`, `Content/Props`, `Content/Audio`
 - `Content/Maps/L_MainMenu`, `Content/Maps/L_Endterm`
-- `Scripts/endterm`: editor Python scripts that built the level, the menu scene and the props
+- `Scripts/endterm`: editor Python scripts that built the level, the menu, the materials and the props
 - `Docs/FINAL_DEFENSE_GUIDE.md`: detailed explanation (in Russian) for the project defense
 
 ## Build

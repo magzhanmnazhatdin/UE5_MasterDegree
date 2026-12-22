@@ -63,6 +63,11 @@
   (:`Started`
     (`/Game/Core/Components/BPC_WeaponHandler.EquipSlot` (`self.WeaponHandler`) (`KismetMathLibrary.Round` ActionValue))))
 
+(event `EnhancedInput|/Game/Input/Actions/IA_CycleWeapon`
+  (params (ActionValue :type "Float (double-precision)") (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_CycleWeapon.IA_CycleWeapon"))
+  (:`Started`
+    (`/Game/Core/Components/BPC_WeaponHandler.CycleWeapon` (`self.WeaponHandler`) ActionValue)))
+
 (event `self.ReceiveAnyDamage`
   (params (Damage :type "Float (single-precision)") (DamageType :type "DamageType Object Reference") (InstigatedBy :type "Controller Object Reference") (DamageCauser :type "Actor Object Reference"))
   ; [0.8 0.2 0.2] Additive flinch; the health itself is handled by the Health component
