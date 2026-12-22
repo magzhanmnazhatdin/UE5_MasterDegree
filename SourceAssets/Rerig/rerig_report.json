@@ -1,0 +1,32 @@
+{
+ "swat_hips_world": [
+  3.49229445362198e-08,
+  0.0003568937536329031,
+  0.9636865258216858
+ ],
+ "manny_root_world": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "forward_manny": [
+  0.11254150420427322,
+  -0.9936469793319702
+ ],
+ "forward_swat": [
+  -0.022126104682683945,
+  -0.9997552037239075
+ ],
+ "left_right_consistent": true,
+ "map_missing": [],
+ "groups_renamed": 52,
+ "groups_merged": [
+  "LeftEye",
+  "RightEye",
+  "Jaw"
+ ],
+ "groups_unknown": [],
+ "max_joint_error": 0.0,
+ "bone_count": 88,
+ "height_mesh": 1.78
+}
