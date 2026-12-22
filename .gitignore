@@ -32,7 +32,11 @@ DerivedDataCache/
 __pycache__/
 Scripts/endterm/tmp/
 Intermediate/
-Packaged/
+
+# The packaged build is committed through LFS, without debug symbols and staging manifests
+Packaged/**/*.pdb
+Packaged/Windows/Manifest_*.txt
+Packaged/Windows/Task0/Saved/
 
 # baked prop textures: rebuilt by Scripts/endterm/blender_props.py, the game uses the imported assets
 SourceAssets/Props/Textures/

@@ -81,4 +81,6 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 
 ## Build
 
+A ready Windows build is in `Packaged/Windows`: run `Task0.exe`. It is stored in Git LFS, so clone with Git LFS installed (or run `git lfs pull` after cloning); GitHub's *Download ZIP* may contain only LFS pointers instead of the files.
+
 Open `Task0.uproject` in UE 5.9 and press Play (the editor starts on `L_Endterm`), or package with *Platforms → Windows → Package Project*. Only `L_MainMenu` and `L_Endterm` are cooked. The packaged game starts in the main menu.
