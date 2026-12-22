@@ -96,13 +96,13 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 
 ## Build
 
-A ready Windows build is in `Packaged/Windows`: run `Task0.exe`. It is stored in Git LFS, so clone with Git LFS installed (or run `git lfs pull` after cloning); GitHub's *Download ZIP* may contain only LFS pointers instead of the files.
+The ready Windows build is in `Packaged/Windows` (see [Quick start](#quick-start-play-the-build)).
 
 Open `Task0.uproject` in UE 5.9 and press Play (the editor starts on `L_Endterm`), or package with *Platforms → Windows → Package Project*. Only `L_MainMenu` and `L_Endterm` are cooked. The packaged game starts in the main menu.
 
 ## Status and notes
 
-- The packaged build launches and runs. The full level (all three generators through to the extraction lift) has not yet been played end to end, so puzzle balance and the victory path may still need tuning.
+- In the editor, a test bot has played the level through to the extraction lift: three generators online, all 10 enemies defeated, game finished (checked on an earlier commit, not the latest). The victory screen itself was not separately confirmed. In the packaged build, the menu, game start and the first fight were checked, but it has not been played through to the end, so puzzle balance and the victory path may still need tuning.
 - The game is Blueprints only. The Python and Blender scripts in `Scripts/endterm` are editor and asset-pipeline tools, not game code.
 - Lyra Starter Game animations and sounds belong to Epic Games and are used under the Unreal Engine EULA. Mixamo characters are used under Adobe's Mixamo terms.
 - More detail for the project defense is in `Docs/FINAL_DEFENSE_GUIDE.md` (Russian).
