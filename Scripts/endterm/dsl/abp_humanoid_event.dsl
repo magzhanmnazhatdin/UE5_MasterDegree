@@ -16,5 +16,7 @@
     (bind Handler (`Actor.GetComponentByClass` Pawn "/Game/Core/Components/BPC_WeaponHandler.BPC_WeaponHandler_C"))
     (if (`KismetSystemLibrary.IsValid` Handler)
       (set `self.WeaponPose` (`/Game/Core/Components/BPC_WeaponHandler.GetWeaponPose` Handler))
+      ;; [0.8 0.5 0.2] The left hand lets go of the gun only while reloading
+      (set `self.bLeftHandOnWeapon` (and (!= (`self.WeaponPose`) 0) (not (`/Game/Core/Components/BPC_WeaponHandler.bIsReloading` Handler))))
       (else
         (set `self.WeaponPose` 0)))))

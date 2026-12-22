@@ -48,12 +48,17 @@ ANIMGRAPH = f"""(animgraph `AnimGraph`
   (bind AimR (`RotationOffsetBlendSpace` :`BasePose` PreAimR :`BlendSpace` {obj(f'{AO}/AO_MM_Rifle_Idle_Hipfire')} :`X` (`self.AimYaw`) :`Y` (`self.AimPitch`) :`Alpha` 1.0))
   (bind AimP (`RotationOffsetBlendSpace` :`BasePose` PreAimP :`BlendSpace` {obj(f'{AO}/AO_MM_Pistol_Idle_ADS')} :`X` (`self.AimYaw`) :`Y` (`self.AimPitch`) :`Alpha` 1.0))
   (bind Aim (`BlendListByInt` :`BlendPose_0` AimU :`BlendPose_1` AimR :`BlendPose_2` AimP :`BlendTime` [0.2 0.2 0.2] :`ActiveChildIndex` (`self.WeaponPose`)))
-  (bind HitSlot (`Slot` :`Source` Aim :`SlotName` "AdditiveHitReact"))
+  (bind AimCS (`LocalToComponentSpace` :`LocalPose` Aim))
+  (bind GunBone (`CopyBone` :`ComponentPose` AimCS :`SourceBone` (struct :`BoneName` "hand_r") :`TargetBone` (struct :`BoneName` "ik_hand_gun") :`bCopyTranslation` true :`bCopyRotation` true :`ControlSpace` "BCS_ComponentSpace" :`Alpha` 1.0))
+  (bind LeftHand (`TwoBoneIK` :`ComponentPose` GunBone :`IKBone` (struct :`BoneName` "hand_l") :`EffectorLocation` (0.0 0.0 0.0) :`EffectorTarget` (struct :`bUseSocket` false :`BoneReference` (struct :`BoneName` "ik_hand_l")) :`EffectorLocationSpace` "BCS_BoneSpace" :`bTakeRotationFromEffectorSpace` true :`JointTargetLocation` (0.0 0.0 0.0) :`JointTarget` (struct :`bUseSocket` false :`BoneReference` (struct :`BoneName` "lowerarm_l")) :`JointTargetLocationSpace` "BCS_BoneSpace" :`AlphaInputType` "Bool" :`bAlphaBoolEnabled` (`self.bLeftHandOnWeapon`) :`AlphaBoolBlend` (struct :`BlendInTime` 0.2 :`BlendOutTime` 0.1)))
+  (bind AimLS (`ComponentToLocalSpace` :`ComponentPose` LeftHand))
+  (bind HitSlot (`Slot` :`Source` AimLS :`SlotName` "AdditiveHitReact"))
   (bind FullSlot (`Slot` :`Source` HitSlot :`SlotName` "FullBody"))
   (bind Output (`Root` :`Result` FullSlot))
   (comment "Locomotion: state machine, cached so the layers can reuse it" Loco LocoSave LocoA LocoB)
   (comment "Upper body: reload and melee montages drive spine and arms only" UpperSlot UpperBlend)
   (comment "Fire recoil (additive) and aim offset per weapon pose: 0 unarmed, 1 rifle, 2 pistol" FireSlot AimSave PreAimU PreAimR PreAimP AimU AimR AimP Aim)
+  (comment "Left hand IK: the gun bone follows the right hand, the left hand stays on the handguard" AimCS GunBone LeftHand AimLS)
   (comment "Hit reactions (additive) and full body actions on top" HitSlot FullSlot))"""
 
 MACHINE = f"""(statemachine `Locomotion`
