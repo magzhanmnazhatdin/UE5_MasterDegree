@@ -321,6 +321,7 @@ crate(16050, -420, 1.3, 1.3, 1.2); crate(16050, 420, 1.3, 1.3, 1.2)
 for y in (-900, 900):
     prop("SM_Barrel", 17050, y, 20)
 pickup("Health", 13900, -180)
+pickup("Health", 15450, -800)
 
 # ================= zone names: above the way in, so the player always knows where they are =================
 for x, name in ((3200, "GENERATOR HALL A"), (7200, "POWER LAB  -  GENERATOR B"), (11200, "SERVER ROOM"), (15200, "EXTRACTION")):
@@ -336,7 +337,7 @@ label(amb, "RoomTone", "Audio")
 
 # ================= lighting, nav, post =================
 sky = eas.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 2000))
-sky.light_component.set_editor_property("intensity", 1.0)
+sky.light_component.set_editor_property("intensity", 1.8)
 sky.light_component.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
 sky.light_component.set_editor_property("source_type", unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP)
 sky.light_component.set_editor_property("cubemap", L("/Engine/MapTemplates/Sky/SunsetAmbientCubemap"))

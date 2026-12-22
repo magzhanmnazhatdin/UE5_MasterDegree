@@ -249,13 +249,13 @@ for n, t in [("bPowered", "Boolean"), ("OffIntensity", "Float"), ("OnIntensity",
 out["BP_PowerLight"] = u.compile_save(pl)
 nocol(u.find_component(pl, "Fixture")[1])
 c = u.cdo(pl)
-c.set_editor_property("OffIntensity", 2500.0); c.set_editor_property("OnIntensity", 9000.0); c.set_editor_property("OnRadius", 1500.0)
+c.set_editor_property("OffIntensity", 15000.0); c.set_editor_property("OnIntensity", 9000.0); c.set_editor_property("OnRadius", 1500.0)
 u.compile_save(pl)
 
 # pickups: overlap, apply to a BPI_PickupReceiver, disappear
 pk = u.ensure_bp(G, "BP_PickupBase", unreal.Actor)
 comp(pk, unreal.SceneComponent, "Root")
-comp(pk, unreal.SphereComponent, "Trigger", "Root", loc=(0, 0, 50), sphere_radius=80.0)
+comp(pk, unreal.SphereComponent, "Trigger", "Root", loc=(0, 0, 50), sphere_radius=110.0)
 comp(pk, unreal.StaticMeshComponent, "Mesh", "Root", mesh=CUBE, mat="MI_GlowGreen", loc=(0, 0, 50), scale=(0.3, 0.3, 0.3))
 comp(pk, unreal.PointLightComponent, "Glow", "Root", loc=(0, 0, 70), intensity=600.0, attenuation_radius=250.0, light_color=unreal.Color(b=90, g=255, r=40, a=255))
 comp(pk, unreal.RotatingMovementComponent, "Spin", rotation_rate=unreal.Rotator(0, 0, 120))

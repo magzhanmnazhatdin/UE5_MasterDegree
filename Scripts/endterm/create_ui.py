@@ -80,7 +80,7 @@ def bar(w):
 
 wbp = recreate(U, "WBP_HUD")
 build(wbp, canvas([
-    border("DamageFlash", (0.75, 0.0, 0.0, 0.28), [], FULL, var=True),
+    border("DamageFlash", (0.75, 0.0, 0.0, 0.18), [], FULL, var=True),
     text("TXT_HitMarker", "\u00d7", 44, WHITE, {"anchors": (0.5, 0.5, 0.5, 0.5), "align": (0.5, 0.5), "auto": True}, var=True, just="Center"),
     border("ObjectivePanel", (0.02, 0.025, 0.03, 0.6), [
         vbox("ObjectiveBox", [
