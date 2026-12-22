@@ -175,8 +175,8 @@ def beam(x, y0, y1):
     box(x - 20, x + 20, y0, y1, H - 45, H, "MI_MetalDark", "Geometry/Beams", "Beam")
 
 
-def pickup(kind, x, y, z=0, **props):
-    return spawn(G(f"BP_Pickup_{kind}"), (x, y, z), name=f"Pickup_{kind}", folder="Gameplay/Pickups", **props)
+def pickup(kind, x, y, z=0, name=None):
+    return spawn(G("BP_ItemPickup"), (x, y, z), name=name or f"Item_{kind}", folder="Gameplay/Items", Item=L(f"/Game/Core/Items/Data/DA_Item_{kind}"))
 
 
 # ================= geometry =================
@@ -204,11 +204,11 @@ for x in (400, 1200):
     for y in (-400, 400):
         light(x, y, "Zone0", True)
 table(700, 1000, -700, -550)
-pickup("Weapon", 850, -600, 45, WeaponClass=L("/Game/Weapons/Blueprints/BP_Weapon_Pistol").generated_class(), PreviewMesh=L("/Game/Weapons/Pistol/Meshes/SKM_Pistol"), PickupMessage=unreal.Text("Pistol acquired  [2]"))
-pickup("Ammo", 950, 600)
+pickup("Pistol", 850, -600, 45)
+pickup("AmmoBox", 950, 600)
 crate(1300, 600); crate(1300, 470, 1, 1, 0.8)
 hint(500, 0, "Sector 7 is dark. Restore power to the three generators and reach the extraction lift.", 250, 700)
-hint(1400, 0, "WASD move, Shift sprint, RMB aim, LMB attack, R reload, E interact, 1-3 weapons", 150, 700)
+hint(1400, 0, "[E] take   [1-6] or wheel: choose slot   [F] use   [G] drop", 150, 700)
 wall_text(1580, 0, 420, 180, "SECTOR 7", 90, (255, 120, 30))
 
 for (x, y, yaw) in ((150, -700, 0), (250, -700, 30), (1450, -680, 10)):
@@ -217,13 +217,13 @@ prop("SM_AmmoBox", 760, -640, 20, 1.0, 90)
 
 # ================= C1 =================
 light(2400, 0, "Zone0", True, 390)
-pickup("Health", 2400, 180)
+pickup("Medkit", 2400, 180)
 
 # ================= R2: generator hall A =================
 for x in (3700, 4400, 5100):
     for y in (-900, 900):
         light(x, y, "Zone1")
-pickup("Weapon", 3500, -1150, WeaponClass=L("/Game/Weapons/Blueprints/BP_Weapon_Rifle").generated_class(), PreviewMesh=L("/Game/Weapons/Rifle/Meshes/SKM_Rifle"), PickupMessage=unreal.Text("Rifle acquired  [3]"))
+pickup("Rifle", 3500, -1150)
 hint(3450, 0, "Generator A is offline. Find a replacement fuse.", 200, 400)
 for (x, y) in ((3900, -300), (4300, 500), (4800, -500), (5100, 300), (4000, 900)):
     crate(x, y, 1.5, 1.0, 1.1)
@@ -233,11 +233,11 @@ for x in (4050, 4750):
     for y in (-750, 750):
         pillar(x, y)
 gen_a = spawn(G("BP_Generator"), (5250, -1150, 0), 180, "Generator_A", "Gameplay/Objectives", ObjectiveId="GeneratorA", RequiredItem="Fuse", TargetTag="Zone1")
-spawn(G("BP_KeyItem"), (4400, 2490, 70), 0, "Fuse", "Gameplay/Objectives")
+pickup("Fuse", 4400, 2490, 70, name="Fuse")
 table(4250, 4550, 2440, 2560)
 light(4400, 2000, "Zone1")
 crate(3800, 1700, 1.2, 1.2, 1.5); crate(5000, 1700, 1.2, 1.2, 1.5)
-pickup("Health", 5000, 2400)
+pickup("Medkit", 5000, 2400)
 enemy("Rifleman", 5000, 600, 180)
 enemy("Rifleman", 4600, -900, 180)
 enemy("Brute", 4400, 2000, -90)
@@ -247,7 +247,7 @@ for (x, y) in ((3350, 1250), (3450, 1270), (5450, 1200), (3800, 2450), (5050, 15
 
 # ================= C2 =================
 light(6400, 0, "Zone1", False, 390)
-pickup("Ammo", 6400, -180)
+pickup("AmmoBox", 6400, -180)
 
 # ================= R3: power lab (electrified floor) =================
 for x in (7700, 8400, 9100):
@@ -264,7 +264,7 @@ for (x, y) in ((9200, -700), (9200, 700), (7600, -700)):
     crate(x, y, 1.0, 1.6, 1.2)
 enemy("Rifleman", 9300, -1000, 180)
 enemy("Rifleman", 9300, 1000, 180)
-pickup("Health", 7400, -1200)
+pickup("Medkit", 7400, -1200)
 wall_text(7220, -1000, 300, 0, "OVERRIDE CODE:\nCHARLIE - ALPHA - BRAVO", 45, (255, 200, 40))
 
 for x in (7790, 9010):  # painted edge around the live grid
@@ -277,7 +277,7 @@ prop("SM_Console", 7270, -1000, 90)
 
 # ================= C3 =================
 light(10400, 0, "Zone2", False, 390)
-pickup("Ammo", 10400, 180)
+pickup("AmmoBox", 10400, 180)
 
 # ================= R4: server room + sequence puzzle =================
 for x in (11700, 12400, 13100):
@@ -304,7 +304,7 @@ light(12400, 2000, "Zone3")
 hint(11400, 0, "The generator room is sealed. The override code was posted in the power lab.", 150, 400)
 enemy("Brute", 12400, 0, 180)
 enemy("Rifleman", 13200, -200, 180)
-pickup("Ammo", 11500, -1200)
+pickup("AmmoBox", 11500, -1200)
 
 # ================= C4 + R5: extraction =================
 light(14400, 0, "Exit", False, 390)
@@ -320,8 +320,8 @@ enemy("Brute", 16900, 650, 180)
 crate(16050, -420, 1.3, 1.3, 1.2); crate(16050, 420, 1.3, 1.3, 1.2)
 for y in (-900, 900):
     prop("SM_Barrel", 17050, y, 20)
-pickup("Health", 13900, -180)
-pickup("Health", 15450, -800)
+pickup("Medkit", 13900, -180)
+pickup("Medkit", 15450, -800)
 
 # ================= zone names: above the way in, so the player always knows where they are =================
 for x, name in ((3200, "GENERATOR HALL A"), (7200, "POWER LAB  -  GENERATOR B"), (11200, "SERVER ROOM"), (15200, "EXTRACTION")):

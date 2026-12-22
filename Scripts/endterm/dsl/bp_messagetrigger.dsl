@@ -4,6 +4,4 @@
   (if (or (`self.bTriggered`) (!= OtherActor (`GameplayStatics.GetPlayerPawn` 0)))
     (return))
   (set `self.bTriggered` true)
-  (bind (PC bIsOurs) (cast `/Game/Core/Framework/BP_EndtermPlayerController` (`GameplayStatics.GetPlayerController` 0) :!pure true))
-  (if bIsOurs
-    (`/Game/Core/Framework/BP_EndtermPlayerController.ShowMessage` PC (`self.Message`) (`self.Duration`))))
+  (`/Game/Core/Framework/BFL_Messages.ShowMessage` (`self.Message`) (`self.Duration`)))

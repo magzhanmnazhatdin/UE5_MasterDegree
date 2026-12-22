@@ -18,16 +18,13 @@
 (event `self.ReceiveAnyDamage`
   (params (Damage :type "Float (single-precision)") (DamageType :type "DamageType Object Reference") (InstigatedBy :type "Controller Object Reference") (DamageCauser :type "Actor Object Reference"))
   ; [0.8 0.2 0.2] Flinch and turn towards whoever shot us
-  (bind Attacker (`GameplayStatics.GetPlayerController` 0))
-  (if (or (`self.bIsDead`) (!= InstigatedBy Attacker))
+  (if (or (`self.bIsDead`) (!= InstigatedBy (`GameplayStatics.GetPlayerController` 0)))
     (return))
-  (bind (PC bIsPC) (cast `/Game/Core/Framework/BP_EndtermPlayerController` Attacker :!pure true))
-  (if bIsPC
-    (`/Game/Core/Framework/BP_EndtermPlayerController.ShowHitMarker` PC false))
+  (`/Game/Core/Framework/BFL_Messages.ShowHitMarker` false)
   (if (> (`KismetArrayLibrary.Array_Length` (`self.HitReactMontages`)) 0)
     (`self.PlayAnimMontage` (`KismetArrayLibrary.Array_Random` (`self.HitReactMontages`)) 1.0 "None"))
   (bind (AI bIsOurs) (cast `/Game/Characters/Enemies/AI/BP_EnemyController` (`self.GetController`) :!pure true))
-  (if (and bIsOurs (`KismetSystemLibrary.IsValid` InstigatedBy))
+  (if bIsOurs
     (`/Game/Characters/Enemies/AI/BP_EnemyController.SetTarget` AI (`Controller.K2_GetPawn` InstigatedBy))))
 
 (fn `SetChasing`
@@ -71,11 +68,8 @@
   (bind Weapon (`/Game/Core/Components/BPC_WeaponHandler.GetCurrentWeapon` (`self.WeaponHandler`)))
   (if (`KismetSystemLibrary.IsValid` Weapon)
     (`Actor.K2_DestroyActor` Weapon))
-  (if (`KismetSystemLibrary.IsValid` (`self.DeathSound`))
-    (`GameplayStatics.PlaySoundAtLocation` (`self.DeathSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null))
-  (bind (PC bIsOurs) (cast `/Game/Core/Framework/BP_EndtermPlayerController` (`GameplayStatics.GetPlayerController` 0) :!pure true))
-  (if bIsOurs
-    (`/Game/Core/Framework/BP_EndtermPlayerController.ShowHitMarker` PC true))
+  (`GameplayStatics.PlaySoundAtLocation` (`self.DeathSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null)
+  (`/Game/Core/Framework/BFL_Messages.ShowHitMarker` true)
   (message `/Game/Core/Interfaces/BPI_GameFlow.ReportEnemyKilled` (`GameplayStatics.GetGameMode`) self)
   (`self.SetLifeSpan` 12.0))
 

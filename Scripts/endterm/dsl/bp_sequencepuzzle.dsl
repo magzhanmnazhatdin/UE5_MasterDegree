@@ -12,9 +12,7 @@
   (bind Expected (`KismetArrayLibrary.Array_Get` (`self.CorrectOrder`) (`self.Progress`)))
   (if (!= ConsoleIndex Expected)
     (`self.ResetPuzzle`)
-    (bind (PC bIsOurs) (cast `/Game/Core/Framework/BP_EndtermPlayerController` (`GameplayStatics.GetPlayerController` 0) :!pure true))
-    (if bIsOurs
-      (`/Game/Core/Framework/BP_EndtermPlayerController.ShowMessage` PC "Wrong sequence. Console reset." 2.5))
+    (`/Game/Core/Framework/BFL_Messages.ShowMessage` "Wrong sequence. Console reset." 2.5)
     (return))
   (for Console (`self.Consoles`)
     (if (== (`/Game/Gameplay/BP_SequenceConsole.ConsoleIndex` Console) ConsoleIndex)
@@ -26,9 +24,7 @@
     (set `self.bSolved` true)
     (for Target (`GameplayStatics.GetAllActorsWithTag` (`self.TargetTag`))
       (message `/Game/Core/Interfaces/BPI_Activatable.SetActivated` Target true))
-    (bind (PC2 bIsOurs2) (cast `/Game/Core/Framework/BP_EndtermPlayerController` (`GameplayStatics.GetPlayerController` 0) :!pure true))
-    (if bIsOurs2
-      (`/Game/Core/Framework/BP_EndtermPlayerController.ShowMessage` PC2 "Access granted" 3.0))))
+    (`/Game/Core/Framework/BFL_Messages.ShowMessage` "Access granted" 3.0)))
 
 (fn `ResetPuzzle`
   (set `self.Progress` 0)

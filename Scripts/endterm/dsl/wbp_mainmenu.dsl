@@ -5,9 +5,7 @@
   (set `PlayerController.bShowMouseCursor` PC true))
 
 (event `self.BTN_Play.OnClicked`
-  (`GameplayStatics.PlaySound2D` (`self.ClickSound`) 1.0 1.0 0.0 null null true)
   (`GameplayStatics.OpenLevel` "L_Endterm" true ""))
 
 (event `self.BTN_Quit.OnClicked`
-  (`GameplayStatics.PlaySound2D` (`self.ClickSound`) 1.0 1.0 0.0 null null true)
   (`KismetSystemLibrary.QuitGame` (`GameplayStatics.GetPlayerController` 0) "Quit" false))

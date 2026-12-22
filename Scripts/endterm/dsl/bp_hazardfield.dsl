@@ -18,5 +18,4 @@
   (bind Player (`GameplayStatics.GetPlayerPawn` 0))
   (if (`Actor.IsOverlappingActor` Player self)
     (`GameplayStatics.ApplyDamage` Player (`self.DamagePerTick`) null self null)
-    (if (`KismetSystemLibrary.IsValid` (`self.ZapSound`))
-      (`GameplayStatics.PlaySoundAtLocation` (`self.ZapSound`) (`Actor.K2_GetActorLocation` Player) (struct) 1.0 1.0 0.0 null null null null))))
+    (`GameplayStatics.PlaySoundAtLocation` (`self.ZapSound`) (`Actor.K2_GetActorLocation` Player) (struct) 1.0 1.0 0.0 null null null null)))

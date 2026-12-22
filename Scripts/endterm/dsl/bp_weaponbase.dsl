@@ -12,8 +12,7 @@
   ; [0.8 0.5 0.2] Melee: damage is applied a moment later, when the swing connects
   (if (`self.bIsMelee`)
     (set `self.MeleeShooter` Shooter)
-    (if (`KismetSystemLibrary.IsValid` (`self.FireSound`))
-      (`GameplayStatics.PlaySoundAtLocation` (`self.FireSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null))
+    (`GameplayStatics.PlaySoundAtLocation` (`self.FireSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null)
     (`KismetSystemLibrary.K2_SetTimer` self "ApplyMeleeDamage" (`self.MeleeHitDelay`) false)
     (return true))
   ; [0.8 0.2 0.2] Hitscan: trace static world + pawns only (triggers and pickups must not stop bullets)
@@ -39,14 +38,13 @@
   (bind (Victims _any) (`KismetSystemLibrary.SphereOverlapActors` Center (`self.MeleeRadius`) (`|MakeArray` "ObjectTypeQuery3" "ObjectTypeQuery2" :!type "EObjectTypeQuery Enum") null (`|MakeArray` Attacker self :!type "Actor Object Reference")))
   (for Victim Victims
     (`GameplayStatics.ApplyDamage` Victim (`self.Damage`) (`Pawn.GetController` Attacker) self null))
-  (if (and (> (`KismetArrayLibrary.Array_Length` Victims) 0) (`KismetSystemLibrary.IsValid` (`self.ImpactSound`)))
+  (if (> (`KismetArrayLibrary.Array_Length` Victims) 0)
     (`GameplayStatics.PlaySoundAtLocation` (`self.ImpactSound`) Center (struct) 1.0 1.0 0.0 null null null null)))
 
 (fn `PlayShotEffects`
   ; [0.5 0.5 0.5] Shot sound, muzzle flash and tracer from the muzzle to the point that was hit
   (bind Muzzle (`self.GetMuzzleLocation`))
-  (if (`KismetSystemLibrary.IsValid` (`self.FireSound`))
-    (`GameplayStatics.PlaySoundAtLocation` (`self.FireSound`) Muzzle (struct) 0.8 1.0 0.0 null null null null))
+  (`GameplayStatics.PlaySoundAtLocation` (`self.FireSound`) Muzzle (struct) 0.8 1.0 0.0 null null null null)
   (if (`KismetSystemLibrary.IsValidClass` (`self.ShotEffectClass`))
     (bind Shot (`|SpawnActorFromClass` (`self.ShotEffectClass`) (`Actor.GetTransform` self) "AlwaysSpawn" "OverrideRootScale" self null))
     (`/Game/Gameplay/BP_ShotEffect.Setup` Shot Muzzle ImpactLocation)))
@@ -57,8 +55,7 @@
     (bind Impact (`|SpawnActorFromClass` (`self.ImpactEffectClass`) (`KismetMathLibrary.MakeTransform` ImpactLocation (`KismetMathLibrary.MakeRotFromX` ImpactNormal) (1.0 1.0 1.0)) "AlwaysSpawn" "OverrideRootScale" self null))
     (bind (HitPawn bHitPawn) (cast `Pawn` HitActor :!pure true))
     (`/Game/Gameplay/BP_ImpactEffect.SetHoleVisible` Impact (not bHitPawn)))
-  (if (`KismetSystemLibrary.IsValid` (`self.ImpactSound`))
-    (`GameplayStatics.PlaySoundAtLocation` (`self.ImpactSound`) ImpactLocation (struct) 0.6 1.0 0.0 null null null null)))
+  (`GameplayStatics.PlaySoundAtLocation` (`self.ImpactSound`) ImpactLocation (struct) 0.6 1.0 0.0 null null null null))
 
 (fn `Reload`
   ; [0.3 0.7 0.3] Move rounds from the reserve into the clip

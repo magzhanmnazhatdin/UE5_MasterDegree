@@ -10,12 +10,12 @@
   (add `/Game/Core/Components/BPC_WeaponHandler.OnWeaponChanged` Weapons (`|CreateDelegate` :!event `HandleWeaponChanged`))
   (add `/Game/Core/Components/BPC_WeaponHandler.OnAmmoChanged` Weapons (`|CreateDelegate` :!event `HandleAmmoChanged`))
   (add `/Game/Core/Components/BPC_Interaction.OnFocusChanged` (`/Game/Characters/Hero/BP_HeroCharacter.Interaction` Hero) (`|CreateDelegate` :!event `HandleFocusChanged`))
+  (set `self.Inventory` (`/Game/Characters/Hero/BP_HeroCharacter.Inventory` Hero))
+  (add `/Game/Core/Components/BPC_Inventory.OnInventoryChanged` (`self.Inventory`) (`|CreateDelegate` :!event `HandleInventoryChanged`))
   ; [0.2 0.6 0.3] Show the current state right away
+  (`self.HandleInventoryChanged`)
   (`ProgressBar.SetPercent` (`self.PB_Health`) (`/Game/Core/Components/BPC_Health.GetHealthPercent` HealthComp))
-  (bind Current (`/Game/Core/Components/BPC_WeaponHandler.GetCurrentWeapon` Weapons))
-  (if (`KismetSystemLibrary.IsValid` Current)
-    (`self.HandleWeaponChanged` Current)
-    (`self.HandleAmmoChanged` (`/Game/Weapons/Blueprints/BP_WeaponBase.AmmoInClip` Current) (`/Game/Weapons/Blueprints/BP_WeaponBase.ReserveAmmo` Current)))
+  (`self.HandleWeaponChanged` (`/Game/Core/Components/BPC_WeaponHandler.GetCurrentWeapon` Weapons))
   (`TextBlock.SetText` (`self.TXT_Prompt`) ""))
 
 (event `BindGameMode`
@@ -43,6 +43,8 @@
   (params (Weapon :type "Actor Object Reference"))
   (bind (W bIsWeapon) (cast `/Game/Weapons/Blueprints/BP_WeaponBase` Weapon :!pure true))
   (if (not bIsWeapon)
+    (`TextBlock.SetText` (`self.TXT_Weapon`) "UNARMED")
+    (`Widget.SetVisibility` (`self.TXT_Ammo`) "Collapsed")
     (return))
   (`TextBlock.SetText` (`self.TXT_Weapon`) (`/Game/Weapons/Blueprints/BP_WeaponBase.WeaponName` W))
   (if (`/Game/Weapons/Blueprints/BP_WeaponBase.bIsMelee` W)
@@ -54,6 +56,21 @@
 (event `HandleAmmoChanged`
   (params (AmmoInClip :type Integer) (ReserveAmmo :type Integer))
   (`TextBlock.SetText` (`self.TXT_Ammo`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetStringLibrary.Conv_IntToString` AmmoInClip) (`KismetStringLibrary.Concat_StrStr` " / " (`KismetStringLibrary.Conv_IntToString` ReserveAmmo))))))
+
+(event `HandleInventoryChanged`
+  ; [0.3 0.5 0.8] One small widget per slot, created the first time and only refreshed afterwards
+  (for (Item SlotIndex) (`/Game/Core/Components/BPC_Inventory.Slots` (`self.Inventory`))
+    (if (>= SlotIndex (`KismetArrayLibrary.Array_Length` (`self.SlotWidgets`)))
+      (bind NewSlot (`|CreateWidget` (`self.SlotClass`) (`self.GetOwningPlayer`)))
+      (`HorizontalBox.AddChildToHorizontalBox` (`self.HB_Slots`) NewSlot)
+      (`KismetArrayLibrary.Array_Add` (`self.SlotWidgets`) NewSlot))
+    (`/Game/UI/Endterm/WBP_InventorySlot.ShowItem` (`KismetArrayLibrary.Array_Get` (`self.SlotWidgets`) SlotIndex) Item SlotIndex (== SlotIndex (`/Game/Core/Components/BPC_Inventory.SelectedIndex` (`self.Inventory`)))))
+  ; [0.6 0.3 0.7] Name of the selected item and what can be done with it
+  (bind Selected (`/Game/Core/Components/BPC_Inventory.GetSelectedItem` (`self.Inventory`)))
+  (if (`KismetSystemLibrary.IsValid` Selected)
+    (`TextBlock.SetText` (`self.TXT_SelectedItem`) (`KismetTextLibrary.Conv_StringToText` (`KismetStringLibrary.Concat_StrStr` (`KismetTextLibrary.Conv_TextToString` (`/Game/Core/Items/BP_ItemBase.DisplayName` Selected)) "     [F] use   [G] drop")))
+    (else
+      (`TextBlock.SetText` (`self.TXT_SelectedItem`) "Empty slot"))))
 
 (event `HandleFocusChanged`
   (params (NewFocus :type "Actor Object Reference") (Prompt :type Text))

@@ -61,12 +61,22 @@
 (event `EnhancedInput|/Game/Input/Actions/IA_SelectSlot`
   (params (ActionValue :type "Float (double-precision)") (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_SelectSlot.IA_SelectSlot"))
   (:`Started`
-    (`/Game/Core/Components/BPC_WeaponHandler.EquipSlot` (`self.WeaponHandler`) (`KismetMathLibrary.Round` ActionValue))))
+    (`/Game/Core/Components/BPC_Inventory.SelectSlot` (`self.Inventory`) (- (`KismetMathLibrary.Round` ActionValue) 1))))
 
-(event `EnhancedInput|/Game/Input/Actions/IA_CycleWeapon`
-  (params (ActionValue :type "Float (double-precision)") (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_CycleWeapon.IA_CycleWeapon"))
+(event `EnhancedInput|/Game/Input/Actions/IA_CycleSlot`
+  (params (ActionValue :type "Float (double-precision)") (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_CycleSlot.IA_CycleSlot"))
   (:`Started`
-    (`/Game/Core/Components/BPC_WeaponHandler.CycleWeapon` (`self.WeaponHandler`) ActionValue)))
+    (`/Game/Core/Components/BPC_Inventory.CycleSlot` (`self.Inventory`) ActionValue)))
+
+(event `EnhancedInput|/Game/Input/Actions/IA_Use`
+  (params (ActionValue :type Boolean) (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_Use.IA_Use"))
+  (:`Started`
+    (`/Game/Core/Components/BPC_Inventory.UseSelected` (`self.Inventory`))))
+
+(event `EnhancedInput|/Game/Input/Actions/IA_Drop`
+  (params (ActionValue :type Boolean) (ElapsedSeconds :type "Float (double-precision)") (TriggeredSeconds :type "Float (double-precision)") (InputAction :type "InputAction Object Reference" :default "/Game/Input/Actions/IA_Drop.IA_Drop"))
+  (:`Started`
+    (`/Game/Core/Components/BPC_Inventory.DropSelected` (`self.Inventory`))))
 
 (event `self.ReceiveAnyDamage`
   (params (Damage :type "Float (single-precision)") (DamageType :type "DamageType Object Reference") (InstigatedBy :type "Controller Object Reference") (DamageCauser :type "Actor Object Reference"))
@@ -116,12 +126,6 @@
 
 (fn `ReceiveAmmo`
   (return (`/Game/Core/Components/BPC_WeaponHandler.AddAmmoToWeapons` (`self.WeaponHandler`) Amount)))
-
-(fn `ReceiveWeapon`
-  (bind (WeaponBP bIsWeapon) (castclass `/Game/Weapons/Blueprints/BP_WeaponBase` WeaponClass :!pure true))
-  (if (not bIsWeapon)
-    (return false))
-  (return (`/Game/Core/Components/BPC_WeaponHandler.AddWeapon` (`self.WeaponHandler`) WeaponBP)))
 
 (event `self.ReceiveTick` :!delete)
 (event `self.ReceiveActorBeginOverlap` :!delete)

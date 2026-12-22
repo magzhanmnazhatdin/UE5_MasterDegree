@@ -7,12 +7,11 @@
 
 (event `/Game/Core/Interfaces/BPI_Interactable.Interact`
   ; [0.2 0.6 0.3] Template method: the base checks and records use, children decide what happens
-  (if (not (and (`self.bEnabled`) (not (and (`self.bSingleUse`) (`self.bUsed`)))))
+  (if (not (`self.CanInteract` Interactor))
     (return))
   (if (`self.OnInteracted` Interactor)
     (set `self.bUsed` true)
-    (if (`KismetSystemLibrary.IsValid` (`self.UseSound`))
-      (`GameplayStatics.PlaySoundAtLocation` (`self.UseSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null))))
+    (`GameplayStatics.PlaySoundAtLocation` (`self.UseSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null)))
 
 (fn `OnInteracted`
   ; [0.5 0.5 0.5] Overridden by each interactable type
@@ -24,11 +23,6 @@
     (return))
   (for Target (`GameplayStatics.GetAllActorsWithTag` (`self.TargetTag`))
     (message `/Game/Core/Interfaces/BPI_Activatable.SetActivated` Target bActivate)))
-
-(fn `ShowMessage`
-  (bind (PC bIsOurs) (cast `/Game/Core/Framework/BP_EndtermPlayerController` (`GameplayStatics.GetPlayerController` 0) :!pure true))
-  (if bIsOurs
-    (`/Game/Core/Framework/BP_EndtermPlayerController.ShowMessage` PC Message Duration)))
 
 (fn `SetGlow`
   (`PrimitiveComponent.SetMaterial` Target 0 Material))

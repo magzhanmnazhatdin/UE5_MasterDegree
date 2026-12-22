@@ -46,19 +46,19 @@ build(wbp, canvas([
     border("BG", (0.015, 0.02, 0.028, 1), [], FULL),
     border("Stripe", (0.98, 0.64, 0.14, 0.08), [], {"anchors": (0, 0.30, 1, 0.30), "pos": (0, 0), "size": (0, 330)}),
     menu_column([("BTN_Play", "PLAY"), ("BTN_Quit", "QUIT")], "BLACKOUT", "SECTOR 7  //  RESTORE THE POWER, REACH EXTRACTION", AMBER),
-    text("TXT_Controls", "WASD move   Mouse look   Shift sprint   Space jump   LMB attack   RMB aim   R reload   E interact   Wheel or 1-3 weapons   Esc pause",
+    text("TXT_Controls", "WASD move   Mouse look   Shift sprint   Space jump   LMB attack   RMB aim   R reload   E interact   Wheel or 1-6 select slot   F use   G drop   Esc pause",
          16, GREY, {"anchors": (0.5, 1, 0.5, 1), "align": (0.5, 1), "pos": (0, -28), "auto": True}, just="Center", typeface="Regular"),
 ]))
 out["WBP_MainMenu"] = finish(wbp)
 
-# ---------------- end screens
-for name, title, sub, col in (("WBP_Victory", "EXTRACTED", "SECTOR 7 IS BACK ONLINE. MISSION COMPLETE.", GREEN),
-                              ("WBP_GameOver", "SIGNAL LOST", "YOU WERE TAKEN DOWN IN THE DARK.", RED)):
-    wbp = recreate(U, name)
-    col_spec = menu_column([("BTN_Restart", "RESTART"), ("BTN_MainMenu", "MAIN MENU")], title, sub, col)
-    col_spec[4].insert(2, text("TXT_Stats", "", 24, WHITE, slot={"h": "H_ALIGN_CENTER", "pad": (0, 0, 0, 30)}, var=True, just="Center", typeface="Regular"))
-    build(wbp, canvas([border("BG", (0.0, 0.0, 0.0, 0.78), [], FULL), col_spec]))
-    out[name] = finish(wbp)
+# ---------------- end screen (one widget for victory and defeat, texts are set by SetResult)
+wbp = recreate(U, "WBP_EndScreen")
+col_spec = menu_column([("BTN_Restart", "RESTART"), ("BTN_MainMenu", "MAIN MENU")], "EXTRACTED", "SECTOR 7 IS BACK ONLINE. MISSION COMPLETE.", GREEN)
+for k in (0, 1):  # title and subtitle are changed at runtime
+    col_spec[4][k] = (*col_spec[4][k][:5], True)
+col_spec[4].insert(2, text("TXT_Stats", "", 24, WHITE, slot={"h": "H_ALIGN_CENTER", "pad": (0, 0, 0, 30)}, var=True, just="Center", typeface="Regular"))
+build(wbp, canvas([border("BG", (0.0, 0.0, 0.0, 0.78), [], FULL), col_spec]))
+out["WBP_EndScreen"] = finish(wbp)
 
 # ---------------- pause
 wbp = recreate(U, "WBP_Pause")

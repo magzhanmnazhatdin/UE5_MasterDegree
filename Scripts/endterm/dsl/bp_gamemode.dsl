@@ -27,8 +27,7 @@
   (if (`self.bExitOpen`)
     (return))
   (set `self.bExitOpen` true)
-  (bind Tagged (`GameplayStatics.GetAllActorsWithTag` (`self.ExitTag`)))
-  (for Target Tagged
+  (for Target (`GameplayStatics.GetAllActorsWithTag` (`self.ExitTag`))
     (message `/Game/Core/Interfaces/BPI_Activatable.SetActivated` Target true))
   (`self.OnExitOpened`))
 
@@ -41,9 +40,7 @@
     (return))
   (set `self.bGameOver` true)
   (`self.OnGameEnded` bVictory)
-  (bind (PC bIsOurs) (cast `/Game/Core/Framework/BP_EndtermPlayerController` (`GameplayStatics.GetPlayerController` 0) :!pure true))
-  (if bIsOurs
-    (`/Game/Core/Framework/BP_EndtermPlayerController.HandleGameEnded` PC bVictory)))
+  (`/Game/Core/Framework/BP_EndtermPlayerController.HandleGameEnded` (`/Game/Core/Framework/BFL_Messages.GetGameController`) bVictory))
 
 (fn `GetElapsedTime`
   (return (- (`GameplayStatics.GetTimeSeconds`) (`self.StartTime`))))

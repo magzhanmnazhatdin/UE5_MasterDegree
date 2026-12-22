@@ -4,5 +4,5 @@
   (`SceneComponent.K2_SetRelativeRotation` (`self.Handle`) (`KismetMathLibrary.MakeRotator` 0.0 -40.0 0.0) false false)
   (`self.SetGlow` (`self.Lamp`) "/Game/Gameplay/Materials/MI_GlowGreen.MI_GlowGreen")
   (`self.ActivateTargets` false)
-  (`self.ShowMessage` (`self.OnMessage`) 3.0)
+  (`/Game/Core/Framework/BFL_Messages.ShowMessage` (`self.OnMessage`) 3.0)
   (return true))

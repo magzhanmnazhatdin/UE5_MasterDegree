@@ -15,6 +15,5 @@
     (`PrimitiveComponent.SetMaterial` (`self.Lamp`) 0 "/Game/Gameplay/Materials/MI_GlowGreen.MI_GlowGreen")
     (else
       (`PrimitiveComponent.SetMaterial` (`self.Lamp`) 0 "/Game/Gameplay/Materials/MI_GlowRed.MI_GlowRed")))
-  (if (`KismetSystemLibrary.IsValid` (`self.MoveSound`))
-    (`GameplayStatics.PlaySoundAtLocation` (`self.MoveSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null))
+  (`GameplayStatics.PlaySoundAtLocation` (`self.MoveSound`) (`Actor.K2_GetActorLocation` self) (struct) 1.0 1.0 0.0 null null null null)
   (`KismetSystemLibrary.MoveComponentTo` (`self.Panel`) (`KismetMathLibrary.MakeVector` 0.0 0.0 (select `bool` bShouldOpen :true (+ 150.0 (`self.OpenHeight`)) :false 150.0)) (`KismetMathLibrary.MakeRotator` 0.0 0.0 0.0) true true (`self.OpenTime`) false))
