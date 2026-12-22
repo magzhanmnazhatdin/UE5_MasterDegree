@@ -6,5 +6,7 @@ They run inside the open UE 5.9 editor (`python -I ue.py script.py`). The projec
 - `tidy.sh` / `tidy_graphs.py`: removes stray and duplicate nodes and lays out every graph without overlaps (`tidy.sh check` only measures)
 - `create_*.py`: steps in which the assets were created, in the order of development. Later steps replace parts of earlier ones: `create_inventory.py` and `create_inventory_ui.py` replaced the first pickups, the key item and the two separate end screens
 - `build_level.py`, `build_menu.py`: build the maps
-- `blender_props.py`, `icon_render.py`: props and inventory icons (Blender)
+- `blender_props.py` (parts of every prop), `prop_kit.py` (shapes, worn materials, baking, export): props in Blender
+- `import_props.py`, `props_to_bps.py`: import textures, materials and meshes, then fit them into the Blueprints
+- `prop_icons.py` (Blender), `icon_dump.py` + `icon_render.py` (weapons): inventory icons
 - `fix_weapon_meshes.py`: correct size and collision of the axe and rifle models

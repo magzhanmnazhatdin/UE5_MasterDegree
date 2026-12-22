@@ -1,9 +1,8 @@
-"""Step 1 of the inventory icons: dump the triangles of the item meshes to Saved/icons/*.json (runs in the editor)."""
+"""Step 1 of the inventory icons: dump the triangles of the weapon meshes (prop icons: prop_icons.py) to Saved/icons/*.json (runs in the editor)."""
 import unreal, json
 from pathlib import Path
 OUT = Path("D:/Projects/UnrealProjects/UniProjects/Task0/Saved/icons")
-MESHES = {"Axe": "/Game/Weapons/Axe/Meshes/SM_Axe", "Pistol": "/Game/Weapons/Pistol/Meshes/SM_Pistol", "Rifle": "/Game/Weapons/Rifle/Meshes/SM_Rifle",
-          "Medkit": "/Game/Props/SM_Medkit", "AmmoBox": "/Game/Props/SM_AmmoBox", "Fuse": "/Game/Props/SM_Fuse"}
+MESHES = {"Axe": "/Game/Weapons/Axe/Meshes/SM_Axe", "Pistol": "/Game/Weapons/Pistol/Meshes/SM_Pistol", "Rifle": "/Game/Weapons/Rifle/Meshes/SM_Rifle"}
 info = {}
 for name, path in MESHES.items():
     sm = unreal.load_asset(path)

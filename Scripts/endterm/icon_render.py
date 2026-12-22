@@ -8,9 +8,7 @@ ROOT = Path("D:/Projects/UnrealProjects/UniProjects/Task0")
 OUT = ROOT / "SourceAssets/Icons"; OUT.mkdir(parents=True, exist_ok=True)
 SIZE, SS = 128, 3
 # yaw around Z, pitch towards the viewer, roll in the picture plane (degrees); the viewer looks along +Y
-VIEW = {"Axe": (90, 0, -35), "Pistol": (90, 0, 0), "Rifle": (90, 0, 28), "Medkit": (208, -18, 0), "AmmoBox": (32, -24, 0), "Fuse": (20, -14, 28)}
-COLOR = {"M_PaintGreen": (70, 175, 105), "M_White": (255, 255, 255), "M_DarkMetal": (95, 100, 110), "M_Olive": (140, 150, 80),
-         "M_HazardYellow": (255, 195, 40), "M_GlowAmber": (255, 175, 50), "M_Steel": (215, 220, 225)}
+VIEW = {"Axe": (90, 0, -35), "Pistol": (90, 0, 0), "Rifle": (90, 0, 28)}
 
 
 def rot(p, yaw, pitch, roll):
@@ -38,7 +36,7 @@ for name, view in VIEW.items():
     v = [((p[0] - (x0 + x1) / 2) * k + n / 2, p[1] * k, n / 2 - (p[2] - (z0 + z1) / 2) * k) for p in v]
     zb = [1e9] * (n * n); sh = [(0, 0, 0)] * (n * n)
     for (a, b, c), mid in zip(m["t"], m["m"]):
-        col = COLOR.get(m["mats"][mid] if mid < len(m["mats"]) else "", (235, 238, 242))
+        col = (235, 238, 242)
         A, B, C = v[a], v[b], v[c]
         ux, uy, uz = (B[i] - A[i] for i in range(3)); wx, wy, wz = (C[i] - A[i] for i in range(3))
         nx, ny, nz = uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx

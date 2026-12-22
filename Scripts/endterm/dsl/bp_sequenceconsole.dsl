@@ -11,5 +11,5 @@
   (return true))
 
 (fn `SetScreen`
-  ; [0.5 0.5 0.5] Slot 2 of the console prop is its monitor
-  (`PrimitiveComponent.SetMaterial` (`self.Mesh`) 2 ScreenMaterial))
+  ; [0.5 0.5 0.5] Slot 1 of the console prop is its monitor
+  (`PrimitiveComponent.SetMaterial` (`self.Mesh`) 1 ScreenMaterial))

@@ -85,6 +85,7 @@ u.add_component(pk, unreal.RotatingMovementComponent, "Spin").set_editor_propert
 gl = u.add_component(pk, unreal.PointLightComponent, "Glow")
 for k, v in dict(relative_location=unreal.Vector(0, 0, 70), intensity=600.0, attenuation_radius=250.0, cast_shadows=False, light_color=unreal.Color(r=255, g=190, b=90, a=255)).items():
     gl.set_editor_property(k, v)
+u.find_component(pk, "Mesh")[1].set_editor_property("can_ever_affect_navigation", False)   # items spin, so the nav mesh would be rebuilt forever
 u.fn(pk, "SetItem", [("NewItem", ITEM)])
 out["BP_ItemPickup"] = u.compile_save(pk)
 

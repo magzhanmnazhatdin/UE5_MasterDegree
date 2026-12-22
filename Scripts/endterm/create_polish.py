@@ -124,11 +124,6 @@ mi("MI_Tracer", L(f"{M}/M_Glow"), (1.0, 0.62, 0.2), 0.5, 0.0, Glow=18.0)
 mi("MI_AxeSteel", L(f"{M}/M_Solid"), (0.13, 0.135, 0.145), 0.38, 0.9)
 MEL.set_material_instance_parent(L(f"{M}/MI_Electric"), grid); lib.save_loaded_asset(L(f"{M}/MI_Electric"), False)
 axe = L("/Game/Weapons/Axe/Meshes/SM_Axe"); axe.set_material(0, L(f"{M}/MI_AxeSteel")); lib.save_loaded_asset(axe, False)
-lev = L("/Game/Props/SM_LeverBox")
-for k, sm in enumerate(lev.static_materials):
-    if sm.material_interface and sm.material_interface.get_name() == "WorldGridMaterial":
-        lev.set_material(k, L("/Game/Props/M_Steel"))
-lib.save_loaded_asset(lev, False)
 
 # ---------- enemy skins: riflemen in dark blue, the brute in rust red
 for who, tint in (("Rifleman", (0.10, 0.19, 0.34)), ("Brute", (0.45, 0.07, 0.03))):

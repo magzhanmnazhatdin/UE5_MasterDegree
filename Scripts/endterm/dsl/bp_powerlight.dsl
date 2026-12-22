@@ -11,6 +11,6 @@
   (`LightComponent.SetIntensity` (`self.Light`) (select `bool` (`self.bPowered`) :true (`self.OnIntensity`) :false (`self.OffIntensity`)))
   (`PointLightComponent.SetAttenuationRadius` (`self.Light`) (select `bool` (`self.bPowered`) :true (`self.OnRadius`) :false 1700.0))
   (if (`self.bPowered`)
-    (`PrimitiveComponent.SetMaterial` (`self.Fixture`) 0 "/Game/Gameplay/Materials/MI_GlowWhite.MI_GlowWhite")
+    (`PrimitiveComponent.SetMaterial` (`self.Fixture`) 1 "/Game/Gameplay/Materials/MI_GlowWhite.MI_GlowWhite")
     (else
-      (`PrimitiveComponent.SetMaterial` (`self.Fixture`) 0 "/Game/Gameplay/Materials/MI_GlowRed.MI_GlowRed"))))
+      (`PrimitiveComponent.SetMaterial` (`self.Fixture`) 1 "/Game/Gameplay/Materials/MI_GlowRed.MI_GlowRed"))))

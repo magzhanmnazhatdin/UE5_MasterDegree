@@ -1,47 +1,43 @@
-"""Puts the Blender props on the gameplay blueprints through DisplayMesh/MeshTransform data (base components stay generic)."""
-import unreal, sys
+"""Fits the Blender props into the gameplay Blueprints: mesh, moving parts and status lamps sit exactly on the sockets of the models.
+
+A prop looks along +Y after import, the Blueprints face -Y, so interactables turn the mesh by 180 degrees.
+"""
+import unreal, sys, json
+from pathlib import Path
 sys.path.insert(0, "D:/Projects/UnrealProjects/UniProjects/Task0/Scripts/endterm")
 import bp_util as u
 L = unreal.load_asset
 P = lambda n: L("/Game/Props/" + n)
 G = lambda n: L("/Game/Gameplay/" + n)
+V = unreal.Vector
+out = {}
 
 
-def T(loc=(0, 0, 0), s=1.0, yaw=0.0):
-    return unreal.Transform(unreal.Vector(*loc), unreal.Rotator(roll=0, pitch=0, yaw=yaw), unreal.Vector(s, s, s))
+def place(bp, comp, loc, scale, mesh=None, mats=None, rot=(0, 0, 0)):
+    _, c = u.find_component(bp, comp)
+    c.set_editor_property("relative_location", V(*loc))
+    c.set_editor_property("relative_scale3d", V(*(scale if isinstance(scale, tuple) else (scale,) * 3)))
+    if hasattr(c, "relative_rotation"):
+        c.set_editor_property("relative_rotation", unreal.Rotator(roll=rot[0], pitch=rot[1], yaw=rot[2]))
+    if mesh:
+        c.set_editor_property("static_mesh", mesh)
+    if mats is not None:
+        c.set_editor_property("override_materials", mats)
+    return c
 
 
-# reset the shared base templates
-for base, loc, sc in (("BP_InteractableBase", (0, 0, 50), (0.5, 0.5, 1.0)), ("BP_PickupBase", (0, 0, 50), (0.3, 0.3, 0.3))):
-    bp = G(base)
-    _, c = u.find_component(bp, "Mesh")
-    c.set_editor_property("static_mesh", L("/Engine/BasicShapes/Cube"))
-    c.set_editor_property("relative_location", unreal.Vector(*loc))
-    c.set_editor_property("relative_scale3d", unreal.Vector(*sc))
-    c.set_editor_property("relative_rotation", unreal.Rotator(0, 0, 0))
-    c.set_editor_property("override_materials", [])  # every prop shows its own materials
-    u.compile_save(bp)
-    d = u.cdo(bp)
-    d.set_editor_property("MeshTransform", unreal.Transform(unreal.Vector(*loc), unreal.Rotator(0, 0, 0), unreal.Vector(*sc)))
-    u.compile_save(bp)
-
-data = {
-    "BP_Generator": ("SM_Generator", T(yaw=180)),
-    "BP_KeyItem": ("SM_Fuse", T((0, 0, 40), 1.4)),
-    "BP_Switch": ("SM_LeverBox", T()),
-    "BP_SequenceConsole": ("SM_Console", T()),
-    "BP_Pickup_Health": ("SM_Medkit", T((0, 0, 25), 1.3)),
-    "BP_Pickup_Ammo": ("SM_AmmoBox", T((0, 0, 25), 1.3)),
-}
-for n, (m, t) in data.items():
-    bp = G(n)
-    u.BT.compile_blueprint(bp)
-    d = u.cdo(bp)
+for n, m in (("BP_Generator", "SM_Generator"), ("BP_Switch", "SM_LeverBox"), ("BP_SequenceConsole", "SM_Console")):
+    bp = G(n); d = u.cdo(bp)
+    out[n] = [str(d.get_editor_property("DisplayMesh").get_name()), str(d.get_editor_property("MeshTransform").rotation.rotator().yaw)]
     d.set_editor_property("DisplayMesh", P(m))
-    d.set_editor_property("MeshTransform", t)
+    d.set_editor_property("MeshTransform", unreal.Transform(V(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=180), V(1, 1, 1)))
+
+gen, sw, pl = G("BP_Generator"), G("BP_Switch"), G("BP_PowerLight")
+place(gen, "StatusLight", (-57, -46.5, 86.5), 0.066)
+_, g = u.find_component(gen, "Glow"); g.set_editor_property("relative_location", V(-57, -95, 95))
+place(sw, "Handle", (0, -12.5, 121.5), 1.0, P("SM_LeverHandle"), [])
+place(sw, "Lamp", (-22.2, -8.6, 122), 0.056)
+place(pl, "Fixture", (0, 0, 10), 1.0, P("SM_CeilingLamp"), []).set_editor_property("cast_shadow", False)     # the light source hangs right under it
+for bp in (gen, sw, G("BP_SequenceConsole"), pl):
     u.compile_save(bp)
-# weapon pickups keep the base glowing block but smaller
-bp = G("BP_Pickup_Weapon"); u.BT.compile_blueprint(bp)
-d = u.cdo(bp); d.set_editor_property("MeshTransform", T((0, 0, 40), 0.25)); u.compile_save(bp)
-for n in ("BP_Generator", "BP_KeyItem", "BP_Switch", "BP_SequenceConsole"):
-    u.compile_save(G(n))
+Path("D:/Projects/UnrealProjects/UniProjects/Task0/Saved/endterm_out.json").write_text(json.dumps(out))

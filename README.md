@@ -64,9 +64,9 @@ The victory screen shows your time and how many enemies you defeated. Both end s
 
 - Hero: a SWAT character re-rigged onto the UE5 Manny skeleton, so all Manny/Lyra animations work without retargeting.
 - Animations and sounds: from the Lyra Starter Game sample (Epic Games).
-- Props (generator, fuse, lever box, console, crate, barrel, server rack, medkit, ammo box, ceiling lamp): modelled in Blender from a ChatGPT-generated reference sheet (`SourceAssets/Props/`). The Blender script `Scripts/endterm/blender_props.py` rebuilds them.
+- Props (generator, fuse, lever, console, crate, barrel, server rack, medkit, ammo box, ceiling lamp): modelled in Blender after ChatGPT-generated reference photos, one photo per prop (`SourceAssets/Props/Reference`). `Scripts/endterm/blender_props.py` builds the parts and bakes the worn paint, rust and dirt into colour, roughness/metal and normal textures; all props share the master material `M_Prop`.
 - Weapons: existing project assets.
-- Inventory icons: rendered in Blender from the same models (`SourceAssets/Icons/`).
+- Inventory icons: rendered from the same models (`SourceAssets/Icons/`).
 
 ## Repository layout
 
